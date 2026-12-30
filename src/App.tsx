@@ -29,6 +29,7 @@ import { DrillSession } from './components/modes/DrillSession';
 import { FieldGuide } from './components/modes/FieldGuide';
 import { SrsSession, type SrsSessionMode } from './components/modes/SrsSession';
 import { StatueDecoder } from './components/modes/StatueDecoder';
+import { UnitOverview, type UnitNumber } from './components/modes/UnitOverview';
 
 const VALID_ROUTES: AppRoute[] = [
   'home',
@@ -37,26 +38,43 @@ const VALID_ROUTES: AppRoute[] = [
   'decoder',
   'arcade',
   'guide',
+  'unit',
 ];
 
-function parseHashRoute(): AppRoute {
-  if (typeof window === 'undefined') return 'home';
-  const cleaned = window.location.hash.replace(/^#\/?/, '').split('?')[0]?.trim();
-  if (cleaned && VALID_ROUTES.includes(cleaned as AppRoute)) {
-    return cleaned as AppRoute;
+function parseHashLocation(): { route: AppRoute; unit: UnitNumber } {
+  if (typeof window === 'undefined') return { route: 'home', unit: 1 };
+  const cleaned = window.location.hash.replace(/^#\/?/, '').split('?')[0]?.trim() ?? '';
+
+  const unitMatch = /^unit\/([1-7])$/.exec(cleaned);
+  if (unitMatch) {
+    return {
+      route: 'unit',
+      unit: Number(unitMatch[1]) as UnitNumber,
+    };
   }
-  return 'home';
+
+  if (cleaned && VALID_ROUTES.includes(cleaned as AppRoute)) {
+    return { route: cleaned as AppRoute, unit: 1 };
+  }
+  return { route: 'home', unit: 1 };
 }
 
 export function App() {
   const [state, setState] = useState<PersistedAppState>(() => loadAppState());
-  const [route, setRoute] = useState<AppRoute>(() => parseHashRoute());
+  const [route, setRoute] = useState<AppRoute>(() => parseHashLocation().route);
+  const [activeUnit, setActiveUnit] = useState<UnitNumber>(
+    () => parseHashLocation().unit
+  );
 
-  // Study / Drill launch context
+  // Study / Drill / Decoder launch context
   const [studyMode, setStudyMode] = useState<SrsSessionMode>('review');
   const [studyCards, setStudyCards] = useState<CurriculumCard[]>([]);
   const [studySessionKey, setStudySessionKey] = useState(0);
   const [drillTier, setDrillTier] = useState<TierNumber | undefined>(undefined);
+  const [decoderInscriptionId, setDecoderInscriptionId] = useState<
+    string | undefined
+  >(undefined);
+  const [decoderKey, setDecoderKey] = useState(0);
 
   // Settings modal
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -82,8 +100,11 @@ export function App() {
   // Sync browser hash navigation (Back / Forward / Direct URL)
   useEffect(() => {
     function handleHashChange() {
-      const next = parseHashRoute();
-      setRoute(next);
+      const parsed = parseHashLocation();
+      setRoute(parsed.route);
+      if (parsed.route === 'unit') {
+        setActiveUnit(parsed.unit);
+      }
     }
     window.addEventListener('hashchange', handleHashChange);
     return () => window.removeEventListener('hashchange', handleHashChange);
@@ -91,11 +112,32 @@ export function App() {
 
   function navigate(next: AppRoute) {
     setRoute(next);
-    const targetHash = next === 'home' ? '#/' : `#/${next}`;
+    const targetHash =
+      next === 'home'
+        ? '#/'
+        : next === 'unit'
+          ? `#/unit/${activeUnit}`
+          : `#/${next}`;
     if (window.location.hash !== targetHash) {
       window.location.hash = targetHash;
     }
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }
+
+  function openUnit(unit: UnitNumber) {
+    setActiveUnit(unit);
+    setRoute('unit');
+    const targetHash = `#/unit/${unit}`;
+    if (window.location.hash !== targetHash) {
+      window.location.hash = targetHash;
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }
+
+  function openInscriptionInDecoder(inscriptionId: string) {
+    setDecoderInscriptionId(inscriptionId);
+    setDecoderKey((k) => k + 1);
+    navigate('decoder');
   }
 
   function startReviewSession() {
@@ -388,8 +430,25 @@ export function App() {
             onStartReview={startReviewSession}
             onStartLesson={startLessonSession}
             onStartDrill={startDrillSession}
+            onOpenUnit={openUnit}
             onNavigate={navigate}
             onToggleUnlockAll={toggleUnlockAll}
+          />
+        )}
+
+        {route === 'unit' && (
+          <UnitOverview
+            unit={activeUnit}
+            progressMap={state.progress}
+            completedInscriptions={state.completedInscriptions}
+            unlockAllTiers={state.settings.unlockAllTiers}
+            newCardsPerLesson={state.settings.newCardsPerLesson}
+            onSelectUnit={openUnit}
+            onStartUnitLesson={(tier) => startLessonSession(tier)}
+            onStartUnitDrill={(tier) => startDrillSession(tier)}
+            onOpenInscriptionInDecoder={openInscriptionInDecoder}
+            onToggleUnlockAll={toggleUnlockAll}
+            onBack={() => navigate('home')}
           />
         )}
 
@@ -414,7 +473,9 @@ export function App() {
 
         {route === 'decoder' && (
           <StatueDecoder
+            key={decoderKey}
             completedInscriptions={state.completedInscriptions}
+            initialInscriptionId={decoderInscriptionId}
             onCompleteInscription={handleCompleteInscription}
           />
         )}

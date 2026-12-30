@@ -2,6 +2,7 @@ import {
   BookOpen,
   CheckCircle2,
   Compass,
+  Eye,
   Flame,
   Gamepad2,
   Layers,
@@ -28,15 +29,24 @@ import {
 import type { TierNumber } from '../types/hieroglyph';
 import type { PersistedAppState } from '../types/srs';
 import { QuadratRenderer } from './hieroglyphs/QuadratRenderer';
+import type { UnitNumber } from './modes/UnitOverview';
 import { cartouche, g, h } from '../data/layoutHelpers';
 
-export type AppRoute = 'home' | 'study' | 'drills' | 'decoder' | 'arcade' | 'guide';
+export type AppRoute =
+  | 'home'
+  | 'study'
+  | 'drills'
+  | 'decoder'
+  | 'arcade'
+  | 'guide'
+  | 'unit';
 
 interface DashboardProps {
   state: PersistedAppState;
   onStartReview: () => void;
   onStartLesson: (tier?: TierNumber) => void;
   onStartDrill: (tier?: TierNumber) => void;
+  onOpenUnit: (unit: UnitNumber) => void;
   onNavigate: (route: AppRoute) => void;
   onToggleUnlockAll: () => void;
 }
@@ -48,6 +58,7 @@ export function Dashboard({
   onStartReview,
   onStartLesson,
   onStartDrill,
+  onOpenUnit,
   onNavigate,
   onToggleUnlockAll,
 }: DashboardProps) {
@@ -367,16 +378,26 @@ export function Dashboard({
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <span className="inline-block rounded-md bg-amber-900/10 px-2 py-0.5 text-[11px] font-bold tracking-wide text-amber-900 uppercase dark:bg-amber-400/15 dark:text-amber-300">
-                        Tier {meta.tier}
+                        Unit {meta.tier}
                       </span>
-                      <h3 className="mt-1 text-base font-bold text-stone-900 dark:text-stone-100">
+                      <button
+                        type="button"
+                        onClick={() => onOpenUnit(meta.tier)}
+                        className="mt-1 block text-left text-base font-bold text-stone-900 hover:text-amber-700 hover:underline dark:text-stone-100 dark:hover:text-amber-300"
+                      >
                         {meta.title}
-                      </h3>
+                      </button>
                     </div>
 
-                    <span className="text-xs font-semibold text-stone-600 dark:text-stone-400">
-                      {stats.introduced}/{stats.total}
-                    </span>
+                    <button
+                      type="button"
+                      onClick={() => onOpenUnit(meta.tier)}
+                      aria-label={`View Unit ${meta.tier}: ${meta.title}`}
+                      className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-lg border border-stone-300/90 bg-stone-50 px-2.5 py-1 text-xs font-bold text-stone-700 hover:border-amber-600 hover:text-amber-800 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200"
+                    >
+                      <Eye className="h-3.5 w-3.5" />
+                      View Unit ({stats.introduced}/{stats.total})
+                    </button>
                   </div>
 
                   <p className="mt-1 text-xs text-stone-600 dark:text-stone-400">
@@ -434,29 +455,44 @@ export function Dashboard({
             );
           })}
 
-          {/* Tier 7 Monument Decoder Card */}
+          {/* Unit 7 Monument Decoder Card */}
           <div className="flex flex-col justify-between rounded-2xl border border-sky-800/30 bg-gradient-to-br from-sky-50/90 to-amber-50/70 p-4 md:col-span-2 dark:border-sky-400/25 dark:from-sky-950/40 dark:to-stone-900">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <span className="inline-block rounded-md bg-sky-900/15 px-2 py-0.5 text-[11px] font-bold tracking-wide text-sky-900 uppercase dark:bg-sky-400/15 dark:text-sky-300">
-                  Tier 7 · Capstone Simulator
+                  Unit 7 · Capstone Simulator
                 </span>
-                <h3 className="mt-1 text-base font-bold text-stone-900 dark:text-stone-100">
+                <button
+                  type="button"
+                  onClick={() => onOpenUnit(7)}
+                  className="mt-1 block text-left text-base font-bold text-stone-900 hover:text-sky-800 hover:underline dark:text-stone-100 dark:hover:text-sky-300"
+                >
                   Real Luxor Statue & Obelisk Inscription Decoder
-                </h3>
+                </button>
                 <p className="mt-0.5 text-xs text-stone-700 dark:text-stone-300">
                   Spot reading direction from animal faces, read vertical columns &
                   mirrored Right-to-Left carvings, and translate 8 authentic Luxor
                   monuments clause by clause.
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => onNavigate('decoder')}
-                className="min-h-11 shrink-0 rounded-xl bg-sky-900 px-4 py-2.5 text-xs font-bold text-white hover:bg-sky-800 dark:bg-sky-700 dark:hover:bg-sky-600"
-              >
-                Open Statue Decoder ({state.completedInscriptions.length}/{LUXOR_INSCRIPTIONS.length})
-              </button>
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => onOpenUnit(7)}
+                  aria-label="View Unit 7: Real Luxor Statue & Obelisk Inscriptions"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-sky-800/30 bg-white/85 px-3.5 py-2.5 text-xs font-bold text-sky-950 hover:border-sky-700 dark:border-sky-400/30 dark:bg-stone-900 dark:text-sky-200"
+                >
+                  <Eye className="h-4 w-4" />
+                  View Unit ({LUXOR_INSCRIPTIONS.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('decoder')}
+                  className="min-h-11 shrink-0 rounded-xl bg-sky-900 px-4 py-2.5 text-xs font-bold text-white hover:bg-sky-800 dark:bg-sky-700 dark:hover:bg-sky-600"
+                >
+                  Open Statue Decoder ({state.completedInscriptions.length}/{LUXOR_INSCRIPTIONS.length})
+                </button>
+              </div>
             </div>
           </div>
         </div>

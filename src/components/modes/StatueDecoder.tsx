@@ -16,6 +16,7 @@ import { SignInspector } from '../hieroglyphs/SignInspector';
 
 interface StatueDecoderProps {
   completedInscriptions: string[];
+  initialInscriptionId?: string;
   onCompleteInscription: (inscriptionId: string) => void;
 }
 
@@ -28,10 +29,14 @@ const DIRECTION_OPTIONS: { value: ReadingDirection; label: string }[] = [
 
 export function StatueDecoder({
   completedInscriptions,
+  initialInscriptionId,
   onCompleteInscription,
 }: StatueDecoderProps) {
   const [selectedId, setSelectedId] = useState<string>(
-    LUXOR_INSCRIPTIONS[0]!.id
+    initialInscriptionId &&
+      LUXOR_INSCRIPTIONS.some((i) => i.id === initialInscriptionId)
+      ? initialInscriptionId
+      : LUXOR_INSCRIPTIONS[0]!.id
   );
   const inscription: MonumentInscription =
     LUXOR_INSCRIPTIONS.find((i) => i.id === selectedId) ??
