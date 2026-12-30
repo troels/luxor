@@ -32,6 +32,7 @@ npm install
 npm run dev      # Start local dev server
 npm test         # Run Vitest suite (dataset Unicode validation, SRS, RTL mirroring, UI)
 npm run build    # Type-check and build portable static bundle into dist/
+npm run deploy   # Build and deploy dist/ directly to the gh-pages branch
 npm run preview  # Preview production build locally
 ```
 
