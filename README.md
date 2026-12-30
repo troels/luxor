@@ -25,24 +25,23 @@ Runs 100% client-side with bundled Egyptian Hieroglyphs typography (`@fontsource
 
 ---
 
-## Local Development
+## Local Development & Deploying
 
 ```bash
 npm install
 npm run dev      # Start local dev server
 npm test         # Run Vitest suite (dataset Unicode validation, SRS, RTL mirroring, UI)
-npm run build    # Type-check and build portable static bundle into dist/
-npm run deploy   # Build and deploy dist/ directly to the gh-pages branch
+npm run build    # Build static site directly into docs/
 npm run preview  # Preview production build locally
 ```
 
----
+### Deploying to GitHub Pages (`https://troels.github.io/luxor/`)
 
-## Deploying to GitHub Pages
+GitHub Pages serves directly from the `docs/` folder on `main` (no custom GitHub Actions workflow needed). To deploy changes:
 
-This repository includes [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) and uses relative asset paths (`base: './'`) plus hash navigation (`#/study`, `#/decoder`, `#/guide`) so it works automatically under any public GitHub Pages URL.
-
-1. Push this repository to GitHub (default branch `main`).
-2. In your GitHub repository, open **Settings → Pages**.
-3. Under **Build and deployment → Source**, select **GitHub Actions**.
-4. Every push to `main` runs `npm test`, builds `dist/`, and publishes your live web app at `https://<your-username>.github.io/<repo-name>/`.
+```bash
+npm run build
+git add .
+git commit -m "Update site"
+git push
+```
