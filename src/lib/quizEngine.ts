@@ -22,7 +22,10 @@ export interface SignBuilderQuestion {
 
 export type DrillQuestion = MultipleChoiceQuestion | SignBuilderQuestion;
 
-export function shuffleArray<T>(items: readonly T[], rng: () => number = Math.random): T[] {
+export function shuffleArray<T>(
+  items: readonly T[],
+  rng: () => number = Math.random
+): T[] {
   const copy = [...items];
   for (let i = copy.length - 1; i > 0; i -= 1) {
     const j = Math.floor(rng() * (i + 1));
@@ -37,7 +40,8 @@ export function pickDistractors(
   target: CurriculumCard,
   pool: CurriculumCard[] = ALL_CURRICULUM_CARDS,
   count: number = 3,
-  rng: () => number = Math.random
+  rng: () => number = Math.random,
+  strictPool: boolean = false
 ): CurriculumCard[] {
   const isDistinct = (candidate: CurriculumCard, chosen: CurriculumCard[]) =>
     candidate.id !== target.id &&
@@ -52,11 +56,14 @@ export function pickDistractors(
     pool.filter((c) => c.kind === target.kind),
     rng
   );
-  const fallbackPool = shuffleArray(ALL_CURRICULUM_CARDS, rng);
+  const anyInPool = shuffleArray(pool, rng);
+  const buckets = strictPool
+    ? [sameKindAndTier, sameKind, anyInPool]
+    : [sameKindAndTier, sameKind, anyInPool, shuffleArray(ALL_CURRICULUM_CARDS, rng)];
 
   const chosen: CurriculumCard[] = [];
 
-  for (const bucket of [sameKindAndTier, sameKind, fallbackPool]) {
+  for (const bucket of buckets) {
     for (const candidate of bucket) {
       if (chosen.length >= count) break;
       if (isDistinct(candidate, chosen)) {
@@ -74,9 +81,10 @@ export function generateMultipleChoiceQuestion(
   mode: 'glyph-to-meaning' | 'meaning-to-glyph',
   pool: CurriculumCard[] = ALL_CURRICULUM_CARDS,
   allowRtlFlip: boolean = false,
-  rng: () => number = Math.random
+  rng: () => number = Math.random,
+  strictPool: boolean = false
 ): MultipleChoiceQuestion {
-  const distractors = pickDistractors(target, pool, 3, rng);
+  const distractors = pickDistractors(target, pool, 3, rng, strictPool);
   const options = shuffleArray([target, ...distractors], rng);
   const direction: ReadingDirection =
     allowRtlFlip && rng() < 0.35 ? 'rtl' : 'ltr';
@@ -91,16 +99,32 @@ export function generateMultipleChoiceQuestion(
 
 export function generateSignBuilderQuestion(
   target: CurriculumCard,
-  rng: () => number = Math.random
+  rng: () => number = Math.random,
+  preferredPool?: CurriculumCard[]
 ): SignBuilderQuestion {
   const expectedSignIds = target.componentSignIds;
   const usedIds = new Set(expectedSignIds);
 
-  const decoyCandidates = shuffleArray(
-    GLYPH_SIGNS.filter((s) => !usedIds.has(s.id)).map((s) => s.id),
-    rng
+  const poolSignIds = preferredPool
+    ? Array.from(
+        new Set(preferredPool.flatMap((c) => c.componentSignIds))
+      ).filter((id) => !usedIds.has(id))
+    : [];
+
+  const fallbackSignIds = GLYPH_SIGNS.filter(
+    (s) => !usedIds.has(s.id) && !poolSignIds.includes(s.id)
+  ).map((s) => s.id);
+
+  const decoyCandidates = [
+    ...shuffleArray(poolSignIds, rng),
+    ...shuffleArray(fallbackSignIds, rng),
+  ];
+
+  const decoyCount = Math.min(
+    4,
+    Math.max(2, 7 - Math.min(4, expectedSignIds.length)),
+    poolSignIds.length > 0 ? Math.max(poolSignIds.length, 2) : 4
   );
-  const decoyCount = Math.min(4, Math.max(3, 7 - Math.min(4, expectedSignIds.length)));
   const decoys = decoyCandidates.slice(0, decoyCount);
 
   const allSignIds = [...expectedSignIds, ...decoys];
@@ -117,21 +141,34 @@ export function generateSignBuilderQuestion(
   };
 }
 
+/**
+ * Generates a drill round strictly from `passedCards` (never pulling unpassed cards).
+ */
 export function generateMixedDrillBatch(
-  eligibleCards: CurriculumCard[],
-  batchSize: number = 10,
+  passedCards: CurriculumCard[],
+  maxQuestions?: number,
   includeSignBuilder: boolean = true,
-  rng: () => number = Math.random
+  rng: () => number = Math.random,
+  distractorPool?: CurriculumCard[]
 ): DrillQuestion[] {
-  const source = eligibleCards.length >= 4 ? eligibleCards : ALL_CURRICULUM_CARDS;
-  const questions: DrillQuestion[] = [];
-  let bag = shuffleArray(source, rng);
+  if (passedCards.length === 0) {
+    return [];
+  }
 
-  for (let i = 0; i < batchSize; i += 1) {
-    if (bag.length === 0) {
-      bag = shuffleArray(source, rng);
-    }
-    const target = bag.pop()!;
+  const effectivePool =
+    distractorPool && distractorPool.length >= passedCards.length
+      ? distractorPool
+      : passedCards;
+  const strictPool = effectivePool.length >= 2;
+
+  const shuffledTargets = shuffleArray(passedCards, rng);
+  const limit =
+    maxQuestions !== undefined
+      ? Math.min(maxQuestions, shuffledTargets.length)
+      : shuffledTargets.length;
+  const targets = shuffledTargets.slice(0, limit);
+
+  return targets.map((target, i) => {
     const canBuild =
       includeSignBuilder &&
       target.componentSignIds.length >= 2 &&
@@ -139,17 +176,25 @@ export function generateMixedDrillBatch(
 
     const roll = rng();
     if (canBuild && i % 3 === 2) {
-      questions.push(generateSignBuilderQuestion(target, rng));
-    } else if (roll < 0.55) {
-      questions.push(
-        generateMultipleChoiceQuestion(target, 'glyph-to-meaning', source, true, rng)
-      );
-    } else {
-      questions.push(
-        generateMultipleChoiceQuestion(target, 'meaning-to-glyph', source, false, rng)
+      return generateSignBuilderQuestion(target, rng, effectivePool);
+    }
+    if (roll < 0.55) {
+      return generateMultipleChoiceQuestion(
+        target,
+        'glyph-to-meaning',
+        effectivePool,
+        true,
+        rng,
+        strictPool
       );
     }
-  }
-
-  return questions;
+    return generateMultipleChoiceQuestion(
+      target,
+      'meaning-to-glyph',
+      effectivePool,
+      false,
+      rng,
+      strictPool
+    );
+  });
 }

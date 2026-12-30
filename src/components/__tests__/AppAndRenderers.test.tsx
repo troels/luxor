@@ -105,4 +105,17 @@ describe('QuadratRenderer, Cartouche Epigraphy & Mobile App Shell', () => {
 
     expect(screen.getByText(/Step 2 · Clause 1/i)).toBeInTheDocument();
   });
+
+  it('prompts to pass Lesson 1 in Drills when no lessons have been passed yet', () => {
+    render(<App />);
+
+    const drillNavButtons = screen.getAllByRole('button', { name: /^Drills$/i });
+    fireEvent.click(drillNavButtons[0]!);
+
+    expect(
+      screen.getByRole('heading', {
+        name: /Pass Your First Lesson to Start Drilling/i,
+      })
+    ).toBeInTheDocument();
+  });
 });

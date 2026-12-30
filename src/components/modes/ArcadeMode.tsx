@@ -6,7 +6,7 @@ import {
   type MultipleChoiceQuestion,
   shuffleArray,
 } from '../../lib/quizEngine';
-import { isCardIntroduced } from '../../lib/srs';
+import { isCardPassed } from '../../lib/srs';
 import type { ArcadeStats, CardProgress } from '../../types/srs';
 import { QuadratRenderer } from '../hieroglyphs/QuadratRenderer';
 
@@ -27,13 +27,13 @@ export function ArcadeMode({
   onRecordResult,
 }: ArcadeModeProps) {
   const learnedCards = useMemo(
-    () => ALL_CURRICULUM_CARDS.filter((c) => isCardIntroduced(progressMap[c.id])),
+    () => ALL_CURRICULUM_CARDS.filter((c) => isCardPassed(progressMap[c.id])),
     [progressMap]
   );
 
   const [variant, setVariant] = useState<ArcadeVariant>('blitz');
   const [deckScope, setDeckScope] = useState<'learned' | 'all'>(
-    learnedCards.length >= 8 ? 'learned' : 'all'
+    learnedCards.length >= 3 ? 'learned' : 'all'
   );
   const [status, setStatus] = useState<'lobby' | 'playing' | 'gameover'>('lobby');
 
@@ -45,19 +45,24 @@ export function ArcadeMode({
   const [question, setQuestion] = useState<MultipleChoiceQuestion | null>(null);
   const [flashState, setFlashState] = useState<'correct' | 'wrong' | null>(null);
 
+  const isStrictLearned = deckScope === 'learned' && learnedCards.length >= 3;
   const pool = useMemo(
-    () =>
-      deckScope === 'learned' && learnedCards.length >= 6
-        ? learnedCards
-        : ALL_CURRICULUM_CARDS,
-    [deckScope, learnedCards]
+    () => (isStrictLearned ? learnedCards : ALL_CURRICULUM_CARDS),
+    [isStrictLearned, learnedCards]
   );
 
   function nextRandomQuestion(currentStreak: number): MultipleChoiceQuestion {
     const picked = shuffleArray(pool)[0] ?? ALL_CURRICULUM_CARDS[0]!;
     const mode = Math.random() < 0.7 ? 'glyph-to-meaning' : 'meaning-to-glyph';
     const allowRtl = currentStreak >= 2;
-    return generateMultipleChoiceQuestion(picked, mode, pool, allowRtl);
+    return generateMultipleChoiceQuestion(
+      picked,
+      mode,
+      pool,
+      allowRtl,
+      Math.random,
+      isStrictLearned
+    );
   }
 
   function startGame(chosenVariant: ArcadeVariant = variant) {
@@ -179,7 +184,7 @@ export function ArcadeMode({
           </div>
 
           {/* Deck Scope */}
-          {learnedCards.length >= 6 && (
+          {learnedCards.length >= 3 && (
             <div className="mt-4">
               <label className="block text-xs font-bold text-stone-600 dark:text-stone-400">
                 Card Pool

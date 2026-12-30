@@ -289,6 +289,7 @@ export function App() {
                       if (dueCount > 0) startReviewSession();
                       else startLessonSession();
                     } else {
+                      if (item.id === 'drills') setDrillTier(undefined);
                       navigate(item.id);
                     }
                   }}
@@ -407,6 +408,7 @@ export function App() {
           <DrillSession
             progressMap={state.progress}
             initialTier={drillTier}
+            onStartLesson={() => startLessonSession()}
           />
         )}
 

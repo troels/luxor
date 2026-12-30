@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { CARD_BY_ID } from '../../data/curriculum';
+import { ALL_CURRICULUM_CARDS, CARD_BY_ID } from '../../data/curriculum';
 import {
+  generateMixedDrillBatch,
   generateMultipleChoiceQuestion,
   generateSignBuilderQuestion,
 } from '../quizEngine';
@@ -77,5 +78,31 @@ describe('Quiz Engine & LocalStorage Persistence', () => {
     const day4 = new Date(2026, 11, 31, 9, 0, 0);
     const s4 = computeUpdatedStreak(s2.dailyStreak, s2.lastStudyDate, day4);
     expect(s4).toEqual({ dailyStreak: 1, lastStudyDate: '2026-12-31' });
+  });
+
+  it('restricts Drills strictly to passed lesson cards for both targets and options', () => {
+    expect(generateMixedDrillBatch([])).toEqual([]);
+
+    // Simulate passing 5 cards (including a Tier 4 formula so sameKind is empty within pool)
+    const passed = [
+      ALL_CURRICULUM_CARDS[0]!,
+      ALL_CURRICULUM_CARDS[1]!,
+      ALL_CURRICULUM_CARDS[2]!,
+      ALL_CURRICULUM_CARDS[3]!,
+      CARD_BY_ID['formula-za-ra']!,
+    ];
+    const passedIds = new Set(passed.map((c) => c.id));
+
+    const batch = generateMixedDrillBatch(passed);
+    expect(batch).toHaveLength(5);
+
+    for (const q of batch) {
+      expect(passedIds.has(q.target.id)).toBe(true);
+      if (q.type !== 'sign-builder') {
+        for (const opt of q.options) {
+          expect(passedIds.has(opt.id)).toBe(true);
+        }
+      }
+    }
   });
 });

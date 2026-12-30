@@ -159,6 +159,15 @@ export function isCardIntroduced(progress: CardProgress | undefined): boolean {
   return Boolean(progress && progress.state !== 'new');
 }
 
+export function isCardPassed(progress: CardProgress | undefined): boolean {
+  return Boolean(
+    progress &&
+      (progress.state === 'review' ||
+        progress.repetitions > 0 ||
+        progress.lapses > 0)
+  );
+}
+
 export function isCardMastered(progress: CardProgress | undefined): boolean {
   return Boolean(progress && progress.state === 'review' && progress.intervalDays >= 3);
 }
@@ -169,12 +178,14 @@ export function getTierStats(
 ): {
   total: number;
   introduced: number;
+  passed: number;
   mastered: number;
   due: number;
 } {
   const cards = CARDS_BY_TIER[tier];
   const now = Date.now();
   let introduced = 0;
+  let passed = 0;
   let mastered = 0;
   let due = 0;
 
@@ -186,6 +197,9 @@ export function getTierStats(
         due += 1;
       }
     }
+    if (isCardPassed(p)) {
+      passed += 1;
+    }
     if (isCardMastered(p)) {
       mastered += 1;
     }
@@ -194,6 +208,7 @@ export function getTierStats(
   return {
     total: cards.length,
     introduced,
+    passed,
     mastered,
     due,
   };

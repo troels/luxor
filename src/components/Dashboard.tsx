@@ -21,6 +21,7 @@ import {
   getTierStats,
   isCardIntroduced,
   isCardMastered,
+  isCardPassed,
   isTierUnlocked,
   TIER_UNLOCK_RATIO,
 } from '../lib/srs';
@@ -61,6 +62,9 @@ export function Dashboard({
   const totalCards = ALL_CURRICULUM_CARDS.length;
   const introducedCount = ALL_CURRICULUM_CARDS.filter((c) =>
     isCardIntroduced(state.progress[c.id])
+  ).length;
+  const passedCount = ALL_CURRICULUM_CARDS.filter((c) =>
+    isCardPassed(state.progress[c.id])
   ).length;
   const masteredCount = ALL_CURRICULUM_CARDS.filter((c) =>
     isCardMastered(state.progress[c.id])
@@ -240,7 +244,9 @@ export function Dashboard({
               Mixed Drills
             </div>
             <div className="text-xs text-stone-600 dark:text-stone-400">
-              Quizzes & Sign Builder
+              {passedCount > 0
+                ? `${passedCount} passed card${passedCount === 1 ? '' : 's'}`
+                : 'Pass Lesson 1 first'}
             </div>
           </div>
         </button>
@@ -407,13 +413,15 @@ export function Dashboard({
                         </div>
                       )}
 
-                      <button
-                        type="button"
-                        onClick={() => onStartDrill(meta.tier)}
-                        className="min-h-11 rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2 text-xs font-bold text-stone-800 hover:border-amber-600 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200"
-                      >
-                        Drill Tier
-                      </button>
+                      {stats.passed > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => onStartDrill(meta.tier)}
+                          className="min-h-11 rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2 text-xs font-bold text-stone-800 hover:border-amber-600 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200"
+                        >
+                          Drill ({stats.passed})
+                        </button>
+                      )}
                     </div>
                   ) : (
                     <div className="flex min-h-11 items-center gap-2 rounded-xl border border-dashed border-stone-300 px-3 py-2 text-xs text-stone-600 dark:border-stone-700 dark:text-stone-400">

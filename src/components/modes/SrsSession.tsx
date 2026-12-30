@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import { ALL_CURRICULUM_CARDS } from '../../data/curriculum';
 import { generateMultipleChoiceQuestion } from '../../lib/quizEngine';
-import { formatIntervalPreview } from '../../lib/srs';
+import { formatIntervalPreview, isCardPassed } from '../../lib/srs';
 import type { CurriculumCard, ReadingDirection } from '../../types/hieroglyph';
 import type { CardProgress, ReviewRating } from '../../types/srs';
 import { QuadratRenderer } from '../hieroglyphs/QuadratRenderer';
@@ -93,13 +93,20 @@ export function SrsSession({
     if (!currentCard || mode !== 'lesson' || lessonPhase !== 'quiz') {
       return null;
     }
+    const passedPool = ALL_CURRICULUM_CARDS.filter(
+      (c) =>
+        isCardPassed(progressMap[c.id]) ||
+        initialCards.some((ic) => ic.id === c.id)
+    );
     return generateMultipleChoiceQuestion(
       currentCard,
       'glyph-to-meaning',
-      ALL_CURRICULUM_CARDS,
-      false
+      passedPool,
+      false,
+      Math.random,
+      passedPool.length >= 2
     );
-  }, [currentCard, mode, lessonPhase, index]);
+  }, [currentCard, mode, lessonPhase, index, initialCards, progressMap]);
 
   // Keyboard shortcuts for desktop review speed
   useEffect(() => {

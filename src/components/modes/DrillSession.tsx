@@ -1,8 +1,14 @@
-import { useMemo, useState } from 'react';
-import { CheckCircle2, Delete, HelpCircle, RotateCcw, Trophy } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  CheckCircle2,
+  Delete,
+  HelpCircle,
+  RotateCcw,
+  Sparkles,
+  Trophy,
+} from 'lucide-react';
 import {
   ALL_CURRICULUM_CARDS,
-  CARDS_BY_TIER,
   GLYPH_SIGN_MAP,
   TIER_METADATA,
 } from '../../data/curriculum';
@@ -11,37 +17,64 @@ import {
   type DrillQuestion,
   generateMixedDrillBatch,
 } from '../../lib/quizEngine';
-import { isCardIntroduced } from '../../lib/srs';
+import { isCardPassed } from '../../lib/srs';
 import type { CurriculumCard, TierNumber } from '../../types/hieroglyph';
 import type { CardProgress } from '../../types/srs';
 import { QuadratRenderer } from '../hieroglyphs/QuadratRenderer';
 import { SignInspector } from '../hieroglyphs/SignInspector';
 
-type DrillFilter = 'learned' | 'all' | TierNumber;
+type DrillFilter = 'all-passed' | TierNumber;
 
 interface DrillSessionProps {
   progressMap: Record<string, CardProgress>;
   initialTier?: TierNumber;
+  onStartLesson: () => void;
 }
 
-const BATCH_SIZE = 10;
-
-export function DrillSession({ progressMap, initialTier }: DrillSessionProps) {
-  const learnedCards = useMemo(
-    () => ALL_CURRICULUM_CARDS.filter((c) => isCardIntroduced(progressMap[c.id])),
+export function DrillSession({
+  progressMap,
+  initialTier,
+  onStartLesson,
+}: DrillSessionProps) {
+  // Snapshot passed lesson cards at the start/restart of each drill round
+  const allPassedCards = useMemo(
+    () => ALL_CURRICULUM_CARDS.filter((c) => isCardPassed(progressMap[c.id])),
     [progressMap]
   );
 
-  const defaultFilter: DrillFilter = initialTier
-    ? initialTier
-    : learnedCards.length >= 4
-      ? 'learned'
-      : 'all';
+  const passedTiers = useMemo(() => {
+    return TIER_METADATA.map((meta) => ({
+      ...meta,
+      cards: allPassedCards.filter((c) => c.tier === meta.tier),
+    })).filter((t) => t.cards.length > 0);
+  }, [allPassedCards]);
 
-  const [filter, setFilter] = useState<DrillFilter>(defaultFilter);
+  const resolveValidFilter = (requested?: TierNumber): DrillFilter => {
+    if (
+      requested &&
+      allPassedCards.some((c) => c.tier === requested)
+    ) {
+      return requested;
+    }
+    return 'all-passed';
+  };
+
+  const [filter, setFilter] = useState<DrillFilter>(() =>
+    resolveValidFilter(initialTier)
+  );
+  const [limitMode, setLimitMode] = useState<'all' | '10'>('all');
   const [seed, setSeed] = useState(0);
   const [qIndex, setQIndex] = useState(0);
   const [score, setScore] = useState(0);
+
+  // Sync if user clicked "Drill Tier" from Dashboard for a specific passed tier
+  useEffect(() => {
+    const nextFilter = resolveValidFilter(initialTier);
+    setFilter(nextFilter);
+    setQIndex(0);
+    setScore(0);
+    resetQuestionInteractiveState();
+  }, [initialTier]);
 
   // Answer state per question
   const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null);
@@ -50,17 +83,28 @@ export function DrillSession({ progressMap, initialTier }: DrillSessionProps) {
   const [showBuilderHint, setShowBuilderHint] = useState(false);
 
   const eligiblePool: CurriculumCard[] = useMemo(() => {
-    if (filter === 'all') return ALL_CURRICULUM_CARDS;
-    if (filter === 'learned') {
-      return learnedCards.length >= 4 ? learnedCards : ALL_CURRICULUM_CARDS;
+    if (filter === 'all-passed') {
+      return allPassedCards;
     }
-    return CARDS_BY_TIER[filter];
-  }, [filter, learnedCards]);
+    const tierMatches = allPassedCards.filter((c) => c.tier === filter);
+    return tierMatches.length > 0 ? tierMatches : allPassedCards;
+  }, [filter, allPassedCards]);
+
+  const maxQuestions =
+    limitMode === '10' && eligiblePool.length > 10 ? 10 : eligiblePool.length;
 
   const questions: DrillQuestion[] = useMemo(() => {
     void seed;
-    return generateMixedDrillBatch(eligiblePool, BATCH_SIZE, true);
-  }, [eligiblePool, seed]);
+    // Targets come from `eligiblePool` (passed cards in selected filter);
+    // distractors draw strictly from `allPassedCards` so zero unlearned signs ever appear!
+    return generateMixedDrillBatch(
+      eligiblePool,
+      maxQuestions,
+      true,
+      Math.random,
+      allPassedCards
+    );
+  }, [eligiblePool, maxQuestions, allPassedCards, seed]);
 
   const currentQuestion = questions[qIndex] ?? null;
 
@@ -73,6 +117,14 @@ export function DrillSession({ progressMap, initialTier }: DrillSessionProps) {
 
   function handleSelectFilter(next: DrillFilter) {
     setFilter(next);
+    setQIndex(0);
+    setScore(0);
+    resetQuestionInteractiveState();
+    setSeed((s) => s + 1);
+  }
+
+  function handleToggleLimit(next: 'all' | '10') {
+    setLimitMode(next);
     setQIndex(0);
     setScore(0);
     resetQuestionInteractiveState();
@@ -121,48 +173,92 @@ export function DrillSession({ progressMap, initialTier }: DrillSessionProps) {
     setQIndex((i) => i + 1);
   }
 
-  return (
-    <div className="mx-auto max-w-2xl space-y-4">
-      {/* Mobile-Swipeable Filter Pills */}
-      <div className="no-scrollbar -mx-1 flex items-center gap-1.5 overflow-x-auto px-1 pb-1">
-        {learnedCards.length >= 4 && (
-          <button
-            type="button"
-            onClick={() => handleSelectFilter('learned')}
-            className={`min-h-10 shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
-              filter === 'learned'
-                ? 'bg-amber-600 text-white'
-                : 'border border-stone-300 bg-white/80 text-stone-700 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300'
-            }`}
-          >
-            Learned ({learnedCards.length})
-          </button>
-        )}
+  // Empty State when no lessons have been passed yet
+  if (allPassedCards.length === 0) {
+    return (
+      <div className="mx-auto max-w-lg rounded-2xl border border-amber-900/20 bg-white/95 p-6 text-center shadow-xs dark:border-stone-800 dark:bg-stone-900">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
+          <Sparkles className="h-7 w-7" />
+        </div>
+        <h2 className="mt-3 text-xl font-extrabold text-stone-900 dark:text-white">
+          Pass Your First Lesson to Start Drilling
+        </h2>
+        <p className="mt-1.5 text-sm text-stone-600 dark:text-stone-400">
+          Drills only test hieroglyphs and cartouches from lessons you have
+          already passed—so you will never be quizzed on unfamiliar signs.
+        </p>
         <button
           type="button"
-          onClick={() => handleSelectFilter('all')}
-          className={`min-h-10 shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
-            filter === 'all'
-              ? 'bg-amber-600 text-white'
-              : 'border border-stone-300 bg-white/80 text-stone-700 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300'
-          }`}
+          onClick={onStartLesson}
+          className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-amber-600 px-5 py-3 text-sm font-bold text-white hover:bg-amber-700 active:bg-amber-800"
         >
-          All Luxor Cards
+          <Sparkles className="h-4 w-4" />
+          Start First Lesson →
         </button>
-        {TIER_METADATA.map((t) => (
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-2xl space-y-4">
+      {/* Mobile-Swipeable Filter Pills (Only Passed Lessons!) */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="no-scrollbar -mx-1 flex items-center gap-1.5 overflow-x-auto px-1 pb-1">
           <button
-            key={t.tier}
             type="button"
-            onClick={() => handleSelectFilter(t.tier)}
+            onClick={() => handleSelectFilter('all-passed')}
             className={`min-h-10 shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
-              filter === t.tier
+              filter === 'all-passed'
                 ? 'bg-amber-600 text-white'
                 : 'border border-stone-300 bg-white/80 text-stone-700 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300'
             }`}
           >
-            T{t.tier}: {t.shortTitle}
+            All Passed ({allPassedCards.length})
           </button>
-        ))}
+
+          {passedTiers.length > 1 &&
+            passedTiers.map((t) => (
+              <button
+                key={t.tier}
+                type="button"
+                onClick={() => handleSelectFilter(t.tier)}
+                className={`min-h-10 shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+                  filter === t.tier
+                    ? 'bg-amber-600 text-white'
+                    : 'border border-stone-300 bg-white/80 text-stone-700 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300'
+                }`}
+              >
+                T{t.tier}: {t.shortTitle} ({t.cards.length})
+              </button>
+            ))}
+        </div>
+
+        {eligiblePool.length > 10 && (
+          <div className="inline-flex rounded-xl border border-stone-300 bg-white/80 p-0.5 text-[11px] font-bold dark:border-stone-700 dark:bg-stone-900">
+            <button
+              type="button"
+              onClick={() => handleToggleLimit('all')}
+              className={`rounded-lg px-2.5 py-1 ${
+                limitMode === 'all'
+                  ? 'bg-sky-900 text-white dark:bg-sky-700'
+                  : 'text-stone-600 dark:text-stone-400'
+              }`}
+            >
+              All {eligiblePool.length}
+            </button>
+            <button
+              type="button"
+              onClick={() => handleToggleLimit('10')}
+              className={`rounded-lg px-2.5 py-1 ${
+                limitMode === '10'
+                  ? 'bg-sky-900 text-white dark:bg-sky-700'
+                  : 'text-stone-600 dark:text-stone-400'
+              }`}
+            >
+              Quick 10
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Finished Round Summary */}
@@ -174,26 +270,36 @@ export function DrillSession({ progressMap, initialTier }: DrillSessionProps) {
           </h2>
           <p className="mt-1 text-sm text-stone-600 dark:text-stone-400">
             {score === questions.length
-              ? 'Flawless royal scribe accuracy!'
-              : score >= 7
+              ? 'Flawless royal scribe accuracy across your passed lessons!'
+              : score >= Math.ceil(questions.length * 0.7)
                 ? 'Strong monument recognition—keep sharpening those lookalike signs!'
                 : 'Every miss makes the stone carvings clearer next round!'}
           </p>
-          <button
-            type="button"
-            onClick={handleRestart}
-            className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-amber-600 px-5 py-3 text-sm font-bold text-white hover:bg-amber-700"
-          >
-            <RotateCcw className="h-4 w-4" />
-            Start Another 10-Question Drill
-          </button>
+          <div className="mt-5 flex flex-col gap-2.5 sm:flex-row">
+            <button
+              type="button"
+              onClick={handleRestart}
+              className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-amber-600 px-5 py-3 text-sm font-bold text-white hover:bg-amber-700"
+            >
+              <RotateCcw className="h-4 w-4" />
+              Drill Passed Cards Again
+            </button>
+            <button
+              type="button"
+              onClick={onStartLesson}
+              className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl border border-amber-600 bg-amber-50/80 px-5 py-3 text-sm font-bold text-amber-900 hover:bg-amber-100 dark:border-amber-500 dark:bg-amber-950/40 dark:text-amber-200"
+            >
+              <Sparkles className="h-4 w-4" />
+              Learn Next Lesson →
+            </button>
+          </div>
         </div>
       ) : (
         <div className="carved-stone rounded-2xl border border-stone-300/90 bg-white/95 p-4 sm:p-6 shadow-xs dark:border-stone-800 dark:bg-stone-900/95">
           {/* Progress Header */}
           <div className="mb-3 flex items-center justify-between text-xs font-bold text-stone-600 dark:text-stone-400">
             <span>
-              Question {qIndex + 1} / {questions.length}
+              Card {qIndex + 1} / {questions.length}
             </span>
             <span>Score: {score}</span>
           </div>
@@ -519,7 +625,7 @@ function PostAnswerExplanation({
         onClick={onNext}
         className="min-h-12 w-full rounded-xl bg-sky-900 px-4 py-3 text-sm font-bold text-white hover:bg-sky-800 dark:bg-sky-700 dark:hover:bg-sky-600"
       >
-        Next Question →
+        Next Card →
       </button>
     </div>
   );
