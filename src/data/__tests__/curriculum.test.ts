@@ -1,0 +1,93 @@
+import { describe, expect, it } from 'vitest';
+import {
+  ALL_CURRICULUM_CARDS,
+  CARD_BY_ID,
+  GLYPH_SIGN_MAP,
+  GLYPH_SIGNS,
+  LUXOR_INSCRIPTIONS,
+  LUXOR_PHARAOH_PAIRS,
+} from '../curriculum';
+import { extractSignIds } from '../layoutHelpers';
+
+describe('Egyptological Curriculum & Unicode Integrity', () => {
+  it('maps every GlyphSign to a single verified Unicode Egyptian Hieroglyph (U+13000..U+1342F)', () => {
+    const seenIds = new Set<string>();
+
+    for (const sign of GLYPH_SIGNS) {
+      expect(seenIds.has(sign.id)).toBe(false);
+      seenIds.add(sign.id);
+
+      expect(sign.gardinerCode).toMatch(/^[A-Za-z]+\d+[A-Za-z]?$/);
+      const chars = Array.from(sign.unicode);
+      expect(chars).toHaveLength(1);
+
+      const cp = chars[0]!.codePointAt(0)!;
+      expect(cp).toBeGreaterThanOrEqual(0x13000);
+      expect(cp).toBeLessThanOrEqual(0x1342f);
+      expect(sign.meaning.length).toBeGreaterThan(0);
+      expect(sign.mnemonic.length).toBeGreaterThan(10);
+    }
+  });
+
+  it('has valid sign references across all curriculum cards across Tiers 1-6', () => {
+    expect(ALL_CURRICULUM_CARDS.length).toBeGreaterThanOrEqual(110);
+    const seenCardIds = new Set<string>();
+
+    for (const card of ALL_CURRICULUM_CARDS) {
+      expect(seenCardIds.has(card.id)).toBe(false);
+      seenCardIds.add(card.id);
+
+      const layoutIds = extractSignIds(card.layout);
+      expect(layoutIds.length).toBeGreaterThan(0);
+
+      for (const signId of layoutIds) {
+        expect(
+          GLYPH_SIGN_MAP[signId],
+          `Card ${card.id} references unknown signId "${signId}"`
+        ).toBeDefined();
+      }
+
+      for (const signId of card.componentSignIds) {
+        expect(
+          GLYPH_SIGN_MAP[signId],
+          `Card ${card.id} componentSignIds references unknown "${signId}"`
+        ).toBeDefined();
+      }
+    }
+  });
+
+  it('links all 11 Luxor Pharaoh pairs to valid Prenomen & Nomen cartouche cards', () => {
+    expect(LUXOR_PHARAOH_PAIRS).toHaveLength(11);
+    for (const pair of LUXOR_PHARAOH_PAIRS) {
+      const prenomen = CARD_BY_ID[pair.prenomenCardId];
+      const nomen = CARD_BY_ID[pair.nomenCardId];
+      expect(prenomen).toBeDefined();
+      expect(nomen).toBeDefined();
+      expect(prenomen?.kind).toBe('cartouche');
+      expect(nomen?.kind).toBe('cartouche');
+      expect(pair.luxorSites.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('validates all Tier 7 Luxor monument decoder inscriptions and clause options', () => {
+    expect(LUXOR_INSCRIPTIONS.length).toBeGreaterThanOrEqual(8);
+
+    for (const insc of LUXOR_INSCRIPTIONS) {
+      expect(insc.clauses.length).toBeGreaterThanOrEqual(4);
+      for (const clause of insc.clauses) {
+        const signIds = extractSignIds(clause.layout);
+        expect(signIds.length).toBeGreaterThan(0);
+        for (const id of signIds) {
+          expect(
+            GLYPH_SIGN_MAP[id],
+            `Inscription ${insc.id} clause ${clause.id} references unknown sign "${id}"`
+          ).toBeDefined();
+        }
+
+        expect(clause.options).toHaveLength(4);
+        expect(new Set(clause.options).size).toBe(4);
+        expect(clause.options).toContain(clause.translation);
+      }
+    }
+  });
+});

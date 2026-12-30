@@ -1,0 +1,596 @@
+import { useEffect, useState } from 'react';
+import {
+  BookOpen,
+  Compass,
+  Flame,
+  Gamepad2,
+  Home,
+  Layers,
+  Moon,
+  Settings,
+  Sun,
+  Swords,
+  Trash2,
+  X,
+} from 'lucide-react';
+import { ALL_CURRICULUM_CARDS } from './data/curriculum';
+import { getDueCards, getNextNewCards, scheduleCard } from './lib/srs';
+import {
+  computeUpdatedStreak,
+  createDefaultState,
+  loadAppState,
+  saveAppState,
+} from './lib/storage';
+import type { CurriculumCard, TierNumber } from './types/hieroglyph';
+import type { PersistedAppState, ReviewRating } from './types/srs';
+import { type AppRoute, Dashboard } from './components/Dashboard';
+import { ArcadeMode } from './components/modes/ArcadeMode';
+import { DrillSession } from './components/modes/DrillSession';
+import { FieldGuide } from './components/modes/FieldGuide';
+import { SrsSession, type SrsSessionMode } from './components/modes/SrsSession';
+import { StatueDecoder } from './components/modes/StatueDecoder';
+
+const VALID_ROUTES: AppRoute[] = [
+  'home',
+  'study',
+  'drills',
+  'decoder',
+  'arcade',
+  'guide',
+];
+
+function parseHashRoute(): AppRoute {
+  if (typeof window === 'undefined') return 'home';
+  const cleaned = window.location.hash.replace(/^#\/?/, '').split('?')[0]?.trim();
+  if (cleaned && VALID_ROUTES.includes(cleaned as AppRoute)) {
+    return cleaned as AppRoute;
+  }
+  return 'home';
+}
+
+export function App() {
+  const [state, setState] = useState<PersistedAppState>(() => loadAppState());
+  const [route, setRoute] = useState<AppRoute>(() => parseHashRoute());
+
+  // Study / Drill launch context
+  const [studyMode, setStudyMode] = useState<SrsSessionMode>('review');
+  const [studyCards, setStudyCards] = useState<CurriculumCard[]>([]);
+  const [studySessionKey, setStudySessionKey] = useState(0);
+  const [drillTier, setDrillTier] = useState<TierNumber | undefined>(undefined);
+
+  // Settings modal
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
+
+  // Sync persisted state to localStorage
+  useEffect(() => {
+    saveAppState(state);
+  }, [state]);
+
+  // Sync dark mode class on <html> and mobile browser theme-color
+  useEffect(() => {
+    const root = document.documentElement;
+    const isDark = state.settings.theme === 'dark';
+    root.classList.toggle('dark', isDark);
+
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', isDark ? '#141210' : '#f7f1e3');
+    }
+  }, [state.settings.theme]);
+
+  // Sync browser hash navigation (Back / Forward / Direct URL)
+  useEffect(() => {
+    function handleHashChange() {
+      const next = parseHashRoute();
+      setRoute(next);
+    }
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
+
+  function navigate(next: AppRoute) {
+    setRoute(next);
+    const targetHash = next === 'home' ? '#/' : `#/${next}`;
+    if (window.location.hash !== targetHash) {
+      window.location.hash = targetHash;
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }
+
+  function startReviewSession() {
+    const due = getDueCards(ALL_CURRICULUM_CARDS, state.progress);
+    setStudyMode('review');
+    setStudyCards(due);
+    setStudySessionKey((k) => k + 1);
+    navigate('study');
+  }
+
+  function startLessonSession(targetTier?: TierNumber) {
+    const batch = getNextNewCards(
+      ALL_CURRICULUM_CARDS,
+      state.progress,
+      state.settings.unlockAllTiers,
+      state.settings.newCardsPerLesson,
+      targetTier
+    );
+    setStudyMode('lesson');
+    setStudyCards(batch);
+    setStudySessionKey((k) => k + 1);
+    navigate('study');
+  }
+
+  function startDrillSession(targetTier?: TierNumber) {
+    setDrillTier(targetTier);
+    navigate('drills');
+  }
+
+  // If user opens #/study directly via URL reload, populate active queue automatically
+  useEffect(() => {
+    if (route === 'study' && studyCards.length === 0) {
+      const due = getDueCards(ALL_CURRICULUM_CARDS, state.progress);
+      if (due.length > 0) {
+        setStudyMode('review');
+        setStudyCards(due);
+      } else {
+        const fresh = getNextNewCards(
+          ALL_CURRICULUM_CARDS,
+          state.progress,
+          state.settings.unlockAllTiers,
+          state.settings.newCardsPerLesson
+        );
+        setStudyMode('lesson');
+        setStudyCards(fresh);
+      }
+    }
+  }, [route]);
+
+  function handleRateCard(cardId: string, rating: ReviewRating) {
+    setState((prev) => {
+      const updatedCard = scheduleCard(prev.progress[cardId], cardId, rating);
+      const streakInfo = computeUpdatedStreak(
+        prev.dailyStreak,
+        prev.lastStudyDate
+      );
+      return {
+        ...prev,
+        progress: {
+          ...prev.progress,
+          [cardId]: updatedCard,
+        },
+        totalReviews: prev.totalReviews + 1,
+        ...streakInfo,
+      };
+    });
+  }
+
+  function handleCompleteInscription(inscriptionId: string) {
+    setState((prev) => {
+      const exists = prev.completedInscriptions.includes(inscriptionId);
+      const streakInfo = computeUpdatedStreak(
+        prev.dailyStreak,
+        prev.lastStudyDate
+      );
+      return {
+        ...prev,
+        completedInscriptions: exists
+          ? prev.completedInscriptions
+          : [...prev.completedInscriptions, inscriptionId],
+        ...streakInfo,
+      };
+    });
+  }
+
+  function handleArcadeResult(variant: 'blitz' | 'survival', value: number) {
+    setState((prev) => {
+      const streakInfo = computeUpdatedStreak(
+        prev.dailyStreak,
+        prev.lastStudyDate
+      );
+      return {
+        ...prev,
+        arcade: {
+          bestBlitzScore:
+            variant === 'blitz'
+              ? Math.max(prev.arcade.bestBlitzScore, value)
+              : prev.arcade.bestBlitzScore,
+          bestSurvivalStreak:
+            variant === 'survival'
+              ? Math.max(prev.arcade.bestSurvivalStreak, value)
+              : prev.arcade.bestSurvivalStreak,
+          gamesPlayed: prev.arcade.gamesPlayed + 1,
+        },
+        ...streakInfo,
+      };
+    });
+  }
+
+  function toggleTheme() {
+    setState((prev) => ({
+      ...prev,
+      settings: {
+        ...prev.settings,
+        theme: prev.settings.theme === 'dark' ? 'light' : 'dark',
+      },
+    }));
+  }
+
+  function toggleUnlockAll() {
+    setState((prev) => ({
+      ...prev,
+      settings: {
+        ...prev.settings,
+        unlockAllTiers: !prev.settings.unlockAllTiers,
+      },
+    }));
+  }
+
+  function handleResetAllProgress() {
+    setState((prev) => createDefaultState(prev.settings));
+    setConfirmReset(false);
+    setSettingsOpen(false);
+    navigate('home');
+  }
+
+  const dueCount = getDueCards(ALL_CURRICULUM_CARDS, state.progress).length;
+
+  const navItems: {
+    id: AppRoute;
+    label: string;
+    icon: typeof Home;
+    badge?: number;
+  }[] = [
+    { id: 'home', label: 'Home', icon: Home },
+    {
+      id: 'study',
+      label: 'Study',
+      icon: Layers,
+      badge: dueCount > 0 ? dueCount : undefined,
+    },
+    { id: 'drills', label: 'Drills', icon: Swords },
+    { id: 'decoder', label: 'Decoder', icon: Compass },
+    { id: 'guide', label: 'Guide', icon: BookOpen },
+  ];
+
+  return (
+    <div className="min-h-dvh flex flex-col">
+      {/* Top Header */}
+      <header className="sticky top-0 z-30 h-14 border-b border-amber-900/15 bg-[#f7f1e3]/95 backdrop-blur-md dark:border-stone-800 dark:bg-[#141210]/95">
+        <div className="mx-auto flex h-full max-w-5xl items-center justify-between px-3 sm:px-5">
+          <button
+            type="button"
+            onClick={() => navigate('home')}
+            className="flex items-center gap-2 rounded-xl py-1 pr-2 text-left"
+          >
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-900 font-hieroglyph text-2xl text-amber-300 shadow-xs dark:bg-amber-500/20">
+              𓋹
+            </span>
+            <div>
+              <div className="text-sm font-extrabold leading-tight tracking-tight text-stone-900 dark:text-white">
+                Medew Neter
+              </div>
+              <div className="text-[10px] font-semibold text-amber-800 dark:text-amber-400">
+                Luxor Hieroglyphs
+              </div>
+            </div>
+          </button>
+
+          {/* Desktop Navigation Tabs */}
+          <nav className="hidden md:flex items-center gap-1" aria-label="Main navigation">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const active = route === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    if (item.id === 'study') {
+                      if (dueCount > 0) startReviewSession();
+                      else startLessonSession();
+                    } else {
+                      navigate(item.id);
+                    }
+                  }}
+                  className={`relative inline-flex min-h-10 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+                    active
+                      ? 'bg-amber-600 text-white'
+                      : 'text-stone-700 hover:bg-amber-900/10 dark:text-stone-300 dark:hover:bg-stone-800'
+                  }`}
+                >
+                  <Icon className="h-4 w-4" />
+                  {item.label}
+                  {item.badge !== undefined && (
+                    <span
+                      className={`ml-0.5 rounded-full px-1.5 py-0.2 text-[10px] font-extrabold ${
+                        active
+                          ? 'bg-white text-amber-800'
+                          : 'bg-sky-800 text-white dark:bg-amber-400 dark:text-stone-950'
+                      }`}
+                    >
+                      {item.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+            <button
+              type="button"
+              onClick={() => navigate('arcade')}
+              className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+                route === 'arcade'
+                  ? 'bg-rose-700 text-white'
+                  : 'text-stone-700 hover:bg-amber-900/10 dark:text-stone-300 dark:hover:bg-stone-800'
+              }`}
+            >
+              <Gamepad2 className="h-4 w-4" />
+              Arcade
+            </button>
+          </nav>
+
+          {/* Right Utility Controls */}
+          <div className="flex items-center gap-1">
+            <div
+              title="Daily study streak"
+              className="inline-flex items-center gap-1 rounded-full bg-amber-900/10 px-2.5 py-1 text-xs font-extrabold text-amber-950 dark:bg-stone-800 dark:text-amber-300"
+            >
+              <Flame className="h-3.5 w-3.5 text-orange-500" />
+              {state.dailyStreak}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => navigate('arcade')}
+              aria-label="Open Arcade mode"
+              className={`flex md:hidden h-10 w-10 items-center justify-center rounded-xl transition ${
+                route === 'arcade'
+                  ? 'bg-rose-700 text-white'
+                  : 'text-stone-700 hover:bg-stone-200/70 dark:text-stone-300 dark:hover:bg-stone-800'
+              }`}
+            >
+              <Gamepad2 className="h-5 w-5" />
+            </button>
+
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label="Toggle daylight / night theme"
+              className="flex h-10 w-10 items-center justify-center rounded-xl text-stone-700 hover:bg-stone-200/70 dark:text-stone-300 dark:hover:bg-stone-800"
+            >
+              {state.settings.theme === 'dark' ? (
+                <Sun className="h-5 w-5 text-amber-400" />
+              ) : (
+                <Moon className="h-5 w-5" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setConfirmReset(false);
+                setSettingsOpen(true);
+              }}
+              aria-label="Open settings"
+              className="flex h-10 w-10 items-center justify-center rounded-xl text-stone-700 hover:bg-stone-200/70 dark:text-stone-300 dark:hover:bg-stone-800"
+            >
+              <Settings className="h-5 w-5" />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content Container (padded cleanly above mobile bottom thumb nav) */}
+      <main className="pb-mobile-nav mx-auto w-full max-w-5xl flex-1 px-3 pt-4 sm:px-5 sm:pt-6">
+        {route === 'home' && (
+          <Dashboard
+            state={state}
+            onStartReview={startReviewSession}
+            onStartLesson={startLessonSession}
+            onStartDrill={startDrillSession}
+            onNavigate={navigate}
+            onToggleUnlockAll={toggleUnlockAll}
+          />
+        )}
+
+        {route === 'study' && (
+          <SrsSession
+            key={studySessionKey}
+            mode={studyMode}
+            initialCards={studyCards}
+            progressMap={state.progress}
+            onRateCard={handleRateCard}
+            onExit={() => navigate('home')}
+          />
+        )}
+
+        {route === 'drills' && (
+          <DrillSession
+            progressMap={state.progress}
+            initialTier={drillTier}
+          />
+        )}
+
+        {route === 'decoder' && (
+          <StatueDecoder
+            completedInscriptions={state.completedInscriptions}
+            onCompleteInscription={handleCompleteInscription}
+          />
+        )}
+
+        {route === 'arcade' && (
+          <ArcadeMode
+            progressMap={state.progress}
+            arcadeStats={state.arcade}
+            onRecordResult={handleArcadeResult}
+          />
+        )}
+
+        {route === 'guide' && <FieldGuide />}
+      </main>
+
+      {/* Fixed Mobile Bottom Thumb-Zone Navigation Bar (< 768px) */}
+      <nav
+        aria-label="Mobile navigation"
+        className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-amber-900/15 bg-[#f7f1e3]/95 backdrop-blur-md md:hidden dark:border-stone-800 dark:bg-[#141210]/95"
+      >
+        <div className="grid grid-cols-5 px-1 pt-1">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const active = route === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  if (item.id === 'study') {
+                    if (dueCount > 0) startReviewSession();
+                    else startLessonSession();
+                  } else {
+                    navigate(item.id);
+                  }
+                }}
+                className={`relative flex min-h-13 flex-col items-center justify-center rounded-xl py-1 transition ${
+                  active
+                    ? 'font-extrabold text-amber-800 dark:text-amber-300'
+                    : 'font-medium text-stone-600 dark:text-stone-400'
+                }`}
+              >
+                <div className="relative">
+                  <Icon className="h-5 w-5" />
+                  {item.badge !== undefined && (
+                    <span className="absolute -top-1.5 -right-3 flex h-4 min-w-4 items-center justify-center rounded-full bg-sky-800 px-1 text-[10px] font-extrabold text-white dark:bg-amber-400 dark:text-stone-950">
+                      {item.badge}
+                    </span>
+                  )}
+                </div>
+                <span className="mt-0.5 text-[11px]">{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+
+      {/* Mobile-Friendly Settings Sheet / Modal */}
+      {settingsOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-3 sm:items-center"
+          onClick={() => setSettingsOpen(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl border border-stone-300 bg-[#faf5e8] p-5 shadow-xl dark:border-stone-800 dark:bg-stone-900"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-extrabold">Study Settings</h2>
+              <button
+                type="button"
+                onClick={() => setSettingsOpen(false)}
+                aria-label="Close settings"
+                className="flex h-10 w-10 items-center justify-center rounded-xl hover:bg-stone-200/70 dark:hover:bg-stone-800"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="mt-4 space-y-4">
+              {/* New Cards Per Lesson */}
+              <div>
+                <label className="block text-xs font-bold text-stone-700 dark:text-stone-300">
+                  New Cards Per Guided Lesson
+                </label>
+                <div className="mt-1.5 grid grid-cols-3 gap-2">
+                  {[3, 5, 10].map((count) => (
+                    <button
+                      key={count}
+                      type="button"
+                      onClick={() =>
+                        setState((prev) => ({
+                          ...prev,
+                          settings: {
+                            ...prev.settings,
+                            newCardsPerLesson: count,
+                          },
+                        }))
+                      }
+                      className={`min-h-11 rounded-xl border text-sm font-bold ${
+                        state.settings.newCardsPerLesson === count
+                          ? 'border-amber-600 bg-amber-600 text-white'
+                          : 'border-stone-300 bg-white dark:border-stone-700 dark:bg-stone-800'
+                      }`}
+                    >
+                      {count} cards
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Unlock All Tiers */}
+              <div className="flex items-center justify-between rounded-xl border border-stone-300/80 bg-white/80 p-3.5 dark:border-stone-800 dark:bg-stone-950/60">
+                <div>
+                  <div className="text-sm font-bold">Unlock All 7 Tiers</div>
+                  <div className="text-xs text-stone-600 dark:text-stone-400">
+                    Jump straight to Pharaoh Cartouches anytime
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={toggleUnlockAll}
+                  className={`min-h-10 rounded-xl px-3.5 py-1.5 text-xs font-extrabold ${
+                    state.settings.unlockAllTiers
+                      ? 'bg-amber-600 text-white'
+                      : 'bg-stone-200 text-stone-800 dark:bg-stone-800 dark:text-stone-200'
+                  }`}
+                >
+                  {state.settings.unlockAllTiers ? 'Unlocked' : 'Guided (60%)'}
+                </button>
+              </div>
+
+              {/* Storage Info & Reset */}
+              <div className="border-t border-stone-300/70 pt-3 dark:border-stone-800">
+                <p className="text-xs text-stone-600 dark:text-stone-400">
+                  Progress is saved automatically in this browser’s LocalStorage (
+                  {state.totalReviews} total card reviews).
+                </p>
+
+                {!confirmReset ? (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmReset(true)}
+                    className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-rose-300 bg-rose-50/70 px-4 py-2 text-xs font-bold text-rose-800 hover:bg-rose-100 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                    Reset LocalStorage Progress
+                  </button>
+                ) : (
+                  <div className="mt-3 space-y-2 rounded-xl border border-rose-400 bg-rose-50 p-3 dark:border-rose-800 dark:bg-rose-950/60">
+                    <p className="text-xs font-bold text-rose-900 dark:text-rose-200">
+                      Erase all SRS schedules, streaks, and high scores?
+                    </p>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={handleResetAllProgress}
+                        className="min-h-10 flex-1 rounded-lg bg-rose-700 px-3 py-1.5 text-xs font-bold text-white"
+                      >
+                        Yes, Erase All
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmReset(false)}
+                        className="min-h-10 flex-1 rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs font-bold text-stone-800 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default App;

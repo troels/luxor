@@ -1,0 +1,81 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { CARD_BY_ID } from '../../data/curriculum';
+import {
+  generateMultipleChoiceQuestion,
+  generateSignBuilderQuestion,
+} from '../quizEngine';
+import {
+  computeUpdatedStreak,
+  createDefaultState,
+  loadAppState,
+  saveAppState,
+  STORAGE_KEY,
+} from '../storage';
+
+describe('Quiz Engine & LocalStorage Persistence', () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+  });
+
+  it('picks 4 unique multiple-choice options matching target CardKind (e.g. cartouche vs cartouche)', () => {
+    const ramesses = CARD_BY_ID['cartouche-ramesses2-prenomen']!;
+    const q = generateMultipleChoiceQuestion(ramesses, 'glyph-to-meaning');
+
+    expect(q.options).toHaveLength(4);
+    expect(new Set(q.options.map((o) => o.id)).size).toBe(4);
+    expect(q.options.some((o) => o.id === ramesses.id)).toBe(true);
+    for (const opt of q.options) {
+      expect(opt.kind).toBe('cartouche');
+    }
+  });
+
+  it('generates distinct tile instances for Sign-Builder cards containing repeated signs (e.g. nb-tawy)', () => {
+    const nbTawy = CARD_BY_ID['formula-nb-tawy']!;
+    const q = generateSignBuilderQuestion(nbTawy);
+
+    expect(q.expectedSignIds).toEqual(['V30', 'N16', 'N16']);
+    const n16Tiles = q.poolTiles.filter((t) => t.signId === 'N16');
+    expect(n16Tiles.length).toBeGreaterThanOrEqual(2);
+    expect(new Set(q.poolTiles.map((t) => t.tileId)).size).toBe(
+      q.poolTiles.length
+    );
+  });
+
+  it('round-trips PersistedAppState via localStorage and recovers safely from corrupted JSON', () => {
+    const state = createDefaultState({ theme: 'dark', unlockAllTiers: true });
+    state.dailyStreak = 4;
+    state.arcade.bestBlitzScore = 1800;
+    saveAppState(state);
+
+    const loaded = loadAppState();
+    expect(loaded.settings.theme).toBe('dark');
+    expect(loaded.settings.unlockAllTiers).toBe(true);
+    expect(loaded.dailyStreak).toBe(4);
+    expect(loaded.arcade.bestBlitzScore).toBe(1800);
+
+    window.localStorage.setItem(STORAGE_KEY, '{not-valid-json');
+    const recovered = loadAppState();
+    expect(recovered.version).toBe(1);
+    expect(recovered.progress).toEqual({});
+  });
+
+  it('increments daily streak across consecutive calendar days and resets after gaps', () => {
+    const day1 = new Date(2026, 11, 28, 10, 0, 0);
+    const s1 = computeUpdatedStreak(0, null, day1);
+    expect(s1).toEqual({ dailyStreak: 1, lastStudyDate: '2026-12-28' });
+
+    // Same day study keeps streak at 1
+    const s1b = computeUpdatedStreak(s1.dailyStreak, s1.lastStudyDate, day1);
+    expect(s1b.dailyStreak).toBe(1);
+
+    // Consecutive next day increments to 2
+    const day2 = new Date(2026, 11, 29, 19, 30, 0);
+    const s2 = computeUpdatedStreak(s1.dailyStreak, s1.lastStudyDate, day2);
+    expect(s2).toEqual({ dailyStreak: 2, lastStudyDate: '2026-12-29' });
+
+    // Skipping a day resets to 1
+    const day4 = new Date(2026, 11, 31, 9, 0, 0);
+    const s4 = computeUpdatedStreak(s2.dailyStreak, s2.lastStudyDate, day4);
+    expect(s4).toEqual({ dailyStreak: 1, lastStudyDate: '2026-12-31' });
+  });
+});
