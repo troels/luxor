@@ -50,7 +50,9 @@ export function FieldGuide() {
   const filteredPharaohs = useMemo(() => {
     if (!normalizedQuery) return LUXOR_PHARAOH_PAIRS;
     return LUXOR_PHARAOH_PAIRS.filter((pair) => {
-      const pre = CARD_BY_ID[pair.prenomenCardId];
+      const pre = pair.prenomenCardId
+        ? CARD_BY_ID[pair.prenomenCardId]
+        : undefined;
       const nom = CARD_BY_ID[pair.nomenCardId];
       const haystack = [
         pair.rulerName,
@@ -207,12 +209,14 @@ export function FieldGuide() {
       {tab === 'pharaohs' && (
         <div className="space-y-3">
           {filteredPharaohs.map((pair) => {
-            const prenomen = CARD_BY_ID[pair.prenomenCardId];
+            const prenomen = pair.prenomenCardId
+              ? CARD_BY_ID[pair.prenomenCardId]
+              : undefined;
             const nomen = CARD_BY_ID[pair.nomenCardId];
-            if (!prenomen || !nomen) return null;
+            if (!nomen) return null;
             const expanded = expandedPharaohId === pair.id;
             const combinedSigns = [
-              ...prenomen.componentSignIds,
+              ...(prenomen?.componentSignIds ?? []),
               ...nomen.componentSignIds,
             ];
 
@@ -250,27 +254,35 @@ export function FieldGuide() {
                 </div>
 
                 {/* Side-by-side Throne & Birth Cartouches */}
-                <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                  <div className="flex flex-col items-center rounded-xl border border-amber-800/20 bg-[#f7f0df] p-3 dark:border-amber-400/15 dark:bg-stone-950">
-                    <span className="mb-1.5 text-[11px] font-bold text-amber-900 uppercase dark:text-amber-300">
-                      Throne Name (after Sedge & Bee 𓇓𓆤)
-                    </span>
-                    <QuadratRenderer
-                      node={prenomen.layout}
-                      direction={direction}
-                      size="md"
-                    />
-                    <span className="mt-1.5 text-xs font-extrabold text-stone-900 dark:text-stone-100">
-                      {prenomen.pronounce}
-                    </span>
-                    <span className="text-[11px] text-stone-600 dark:text-stone-400">
-                      {prenomen.subtitle}
-                    </span>
-                  </div>
+                <div
+                  className={`mt-3 grid grid-cols-1 gap-2.5 ${
+                    prenomen ? 'sm:grid-cols-2' : ''
+                  }`}
+                >
+                  {prenomen && (
+                    <div className="flex flex-col items-center rounded-xl border border-amber-800/20 bg-[#f7f0df] p-3 dark:border-amber-400/15 dark:bg-stone-950">
+                      <span className="mb-1.5 text-[11px] font-bold text-amber-900 uppercase dark:text-amber-300">
+                        Throne Name (after Sedge & Bee 𓇓𓆤)
+                      </span>
+                      <QuadratRenderer
+                        node={prenomen.layout}
+                        direction={direction}
+                        size="md"
+                      />
+                      <span className="mt-1.5 text-xs font-extrabold text-stone-900 dark:text-stone-100">
+                        {prenomen.pronounce}
+                      </span>
+                      <span className="text-[11px] text-stone-600 dark:text-stone-400">
+                        {prenomen.subtitle}
+                      </span>
+                    </div>
+                  )}
 
                   <div className="flex flex-col items-center rounded-xl border border-sky-800/20 bg-[#f7f0df] p-3 dark:border-sky-400/15 dark:bg-stone-950">
                     <span className="mb-1.5 text-[11px] font-bold text-sky-900 uppercase dark:text-sky-300">
-                      Birth Name (after Son of Ra 𓅭𓇳)
+                      {prenomen
+                        ? 'Birth Name (after Son of Ra 𓅭𓇳)'
+                        : 'Royal Cartouche'}
                     </span>
                     <QuadratRenderer
                       node={nomen.layout}
@@ -301,9 +313,12 @@ export function FieldGuide() {
 
                 {expanded && (
                   <div className="mt-3 space-y-2.5 border-t border-stone-200 pt-3 dark:border-stone-800">
-                    <p className="text-xs text-stone-700 dark:text-stone-300">
-                      <strong>Throne Cartouche:</strong> {prenomen.literalBreakdown}
-                    </p>
+                    {prenomen && (
+                      <p className="text-xs text-stone-700 dark:text-stone-300">
+                        <strong>Throne Cartouche:</strong>{' '}
+                        {prenomen.literalBreakdown}
+                      </p>
+                    )}
                     <p className="text-xs text-stone-700 dark:text-stone-300">
                       <strong>Birth Cartouche:</strong> {nomen.literalBreakdown}
                     </p>

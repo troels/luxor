@@ -130,14 +130,14 @@ describe('QuadratRenderer, Cartouche Epigraphy & Mobile App Shell', () => {
     );
 
     expect(
-      screen.getByText(/Unit 6 of 7 · 28 Items/i)
+      screen.getByText(/Unit 6 of 7 · 63 Items/i)
     ).toBeInTheDocument();
     expect(
       screen.getByRole('heading', { name: /Ramesses II \(Throne Name\)/i })
     ).toBeInTheDocument();
     expect(
       screen.getByRole('heading', {
-        name: /Ramesses VI \(Throne Name/i,
+        name: /Cleopatra VII \(Royal Cartouche/i,
       })
     ).toBeInTheDocument();
 
@@ -145,6 +145,36 @@ describe('QuadratRenderer, Cartouche Epigraphy & Mobile App Shell', () => {
     fireEvent.click(screen.getByRole('button', { name: /Unit 7: Statues/i }));
     expect(
       screen.getByText(/Unit 7 of 7 · 12 Full Monument Inscriptions/i)
+    ).toBeInTheDocument();
+  });
+
+  it('filters the 34 Pharaohs & 40 Gods in the Names tab by tapping the signs they contain', () => {
+    render(<App />);
+
+    const namesTabButtons = screen.getAllByRole('button', { name: /^Names$/i });
+    fireEvent.click(namesTabButtons[0]!);
+
+    expect(
+      screen.getByRole('heading', {
+        name: /Pharaohs & Gods — Find by Signs/i,
+      })
+    ).toBeInTheDocument();
+    expect(screen.getByText(/All \(74\)/i)).toBeInTheDocument();
+
+    // Tap Crescent Moon (N11) + Three Fox Skins (F31) -> narrows to Ahmose I & Queen Ahmose-Nefertari
+    fireEvent.click(
+      screen.getByRole('button', { name: /Filter by sign N11/i })
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: /Filter by sign F31/i })
+    );
+
+    expect(screen.getByText(/2 matches/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: /^Ahmose I$/i })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: /Queen Ahmose-Nefertari/i })
     ).toBeInTheDocument();
   });
 });

@@ -56,14 +56,16 @@ describe('Egyptological Curriculum & Unicode Integrity', () => {
     }
   });
 
-  it('links all 14 Luxor & Valley of the Kings Pharaoh pairs to valid Prenomen & Nomen cartouche cards', () => {
-    expect(LUXOR_PHARAOH_PAIRS).toHaveLength(14);
+  it('links all 34 Luxor Pharaohs & Royal Consorts to valid cartouche cards', () => {
+    expect(LUXOR_PHARAOH_PAIRS).toHaveLength(34);
     for (const pair of LUXOR_PHARAOH_PAIRS) {
-      const prenomen = CARD_BY_ID[pair.prenomenCardId];
+      if (pair.prenomenCardId) {
+        const prenomen = CARD_BY_ID[pair.prenomenCardId];
+        expect(prenomen).toBeDefined();
+        expect(prenomen?.kind).toBe('cartouche');
+      }
       const nomen = CARD_BY_ID[pair.nomenCardId];
-      expect(prenomen).toBeDefined();
       expect(nomen).toBeDefined();
-      expect(prenomen?.kind).toBe('cartouche');
       expect(nomen?.kind).toBe('cartouche');
       expect(pair.luxorSites.length).toBeGreaterThan(0);
     }

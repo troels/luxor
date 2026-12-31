@@ -2,6 +2,7 @@ import {
   BookOpen,
   CheckCircle2,
   Compass,
+  Crown,
   Eye,
   Flame,
   Gamepad2,
@@ -36,6 +37,7 @@ export type AppRoute =
   | 'home'
   | 'study'
   | 'drills'
+  | 'names'
   | 'decoder'
   | 'arcade'
   | 'guide'
@@ -242,8 +244,8 @@ export function Dashboard({
         </button>
       </section>
 
-      {/* 4 Game & Reference Modes Quick Grid */}
-      <section className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+      {/* Game & Reference Modes Quick Grid */}
+      <section className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
         <button
           type="button"
           onClick={() => onStartDrill()}
@@ -258,6 +260,22 @@ export function Dashboard({
               {passedCount > 0
                 ? `${passedCount} passed card${passedCount === 1 ? '' : 's'}`
                 : 'Pass Lesson 1 first'}
+            </div>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onNavigate('names')}
+          className="flex min-h-24 flex-col justify-between rounded-xl border border-amber-600/35 bg-amber-50/75 p-3.5 text-left transition hover:border-amber-600 active:bg-amber-100/70 dark:border-amber-500/30 dark:bg-stone-900/85 dark:hover:border-amber-400"
+        >
+          <Crown className="h-5 w-5 text-amber-700 dark:text-amber-400" />
+          <div>
+            <div className="text-sm font-bold text-stone-900 dark:text-stone-100">
+              Find by Signs
+            </div>
+            <div className="text-xs text-stone-600 dark:text-stone-400">
+              34 Kings & 40 Gods
             </div>
           </div>
         </button>

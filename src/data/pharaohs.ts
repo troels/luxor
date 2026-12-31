@@ -577,6 +577,619 @@ export const TIER6_CARTOUCHE_CARDS: CurriculumCard[] = [
       'No extra epithets needed! When you see a clean, unadorned 4-sign cartouche of Sun + Birth-tails + Two S-cloths (𓇳𓄟𓋴𓋴), that is the original RAMESSES I!',
     luxorLocations: ['Valley of the Kings Tomb KV16 (painted walls around red granite sarcophagus)'],
   }),
+
+  // 15. MENTUHOTEP II (11th Dynasty — Deir el-Bahari Unifier!)
+  makeCartoucheCard({
+    id: 'cartouche-mentuhotep2-prenomen',
+    layout: cartouche('prenomen', g('N5'), g('V30'), h(g('P8'), g('X1'))),
+    transliteration: 'nb-ḥpt-rꜥ',
+    pronounce: 'Nebhepetre',
+    meaning: 'Mentuhotep II (Throne Name)',
+    subtitle: '"Pleased / Guided is the Lord Ra"',
+    literalBreakdown:
+      'Sun Ra (𓇳) + Basket Neb (𓎟 "Lord") + Steering Oar hepet + Loaf t (𓊤𓏏 "rudder/course").',
+    mnemonic:
+      'Sun + Basket + Steering Oar = NEB-HEPET-RE (Mentuhotep II, the Theban founder of the Middle Kingdom whose terraced temple sits beside Hatshepsut\'s at Deir el-Bahari)!',
+    luxorLocations: ['Mortuary Temple of Mentuhotep II at Deir el-Bahari'],
+  }),
+  makeCartoucheCard({
+    id: 'cartouche-mentuhotep2-nomen',
+    layout: cartouche(
+      'nomen',
+      h(v(g('Y5'), g('N35')), g('V13'), g('G43')),
+      v(g('R4'), h(g('X1'), g('Q3')))
+    ),
+    transliteration: 'mnṯw-ḥtp',
+    pronounce: 'Mentuhotep',
+    meaning: 'Mentuhotep II (Birth Name)',
+    subtitle: '"The War-God Montu is Satisfied"',
+    literalBreakdown:
+      'Montu (𓏠𓈖𓍿𓅱 mn-n-tj-w) + Offering Mat Hotep with t & p (𓊵𓏏𓊪 "is satisfied").',
+    mnemonic:
+      'Just like Amen-hotep ("Amun is satisfied"), MENTU-HOTEP honors Thebes\'s older falcon war god Montu!',
+    luxorLocations: ['Deir el-Bahari (Bab el-Hosan)', 'Karnak Middle Kingdom blocks'],
+  }),
+
+  // 16. SENUSRET I (12th Dynasty — Karnak White Chapel!)
+  makeCartoucheCard({
+    id: 'cartouche-senusret1-prenomen',
+    layout: cartouche('prenomen', g('N5'), g('L1'), g('D28')),
+    transliteration: 'ḫpr-kꜣ-rꜥ',
+    pronounce: 'Kheperkare',
+    meaning: 'Senusret I / Sesostris I (Throne Name)',
+    subtitle: '"The Ka-Soul of Ra Comes Into Being"',
+    literalBreakdown:
+      'Sun Ra (𓇳) + Scarab Beetle Kheper (𓆣) + Upraised Ka Arms (𓂓).',
+    mnemonic:
+      '3 ultra-crisp Middle Kingdom signs: Sun + Scarab + Ka-Arms = KHEPER-KA-RE, carved in jewel-like raised relief all over the White Chapel in Karnak\'s Open-Air Museum!',
+    luxorLocations: ['White Chapel of Senusret I (Karnak Open-Air Museum)'],
+  }),
+  makeCartoucheCard({
+    id: 'cartouche-senusret1-nomen',
+    layout: cartouche('nomen', h(g('F12'), g('X1')), v(g('O34'), g('N35'))),
+    transliteration: 'z-n-wsrt',
+    pronounce: 'Senusret (Sesostris)',
+    meaning: 'Senusret I (Birth Name)',
+    subtitle: '"Man of the Powerful Goddess (Wosret)"',
+    literalBreakdown:
+      'Jackal-staff + t (𓄊𓏏 Wosret, honored first!) + Door-bolt z + Wave n (𓊃/𓈖 z-n = "man of").',
+    mnemonic:
+      'Jackal-staff + t + Door-bolt + Wave = SEN-USRET!',
+    luxorLocations: ['White Chapel (Karnak Open-Air Museum)', 'Luxor Museum'],
+  }),
+
+  // 17. AHMOSE I (Founder of the 18th Dynasty!)
+  makeCartoucheCard({
+    id: 'cartouche-ahmose1-prenomen',
+    layout: cartouche('prenomen', g('N5'), g('V30'), g('F9')),
+    transliteration: 'nb-pḥtj-rꜥ',
+    pronounce: 'Nebpehtyre',
+    meaning: 'Ahmose I (Throne Name)',
+    subtitle: '"Ra is the Lord of Strength"',
+    literalBreakdown:
+      'Sun Ra (𓇳) + Basket Neb (𓎟 "Lord") + Fierce Leopard Head Pehty (𓄇 "strength").',
+    mnemonic:
+      'Sun + Basket + LEOPARD HEAD = NEB-PEHTY-RE (Ahmose I, the Theban liberator who founded the New Kingdom! Compare Ramesses I: Board + Leopard = Menpehtyre).',
+    luxorLocations: ['Karnak Tempest & Donation Stelae', 'Luxor Museum'],
+  }),
+  makeCartoucheCard({
+    id: 'cartouche-ahmose1-nomen',
+    layout: cartouche('nomen', g('N11'), h(g('F31'), g('S29'))),
+    transliteration: 'jꜥḥ-ms',
+    pronounce: 'Iahmes (Ahmose)',
+    meaning: 'Ahmose I (Birth Name)',
+    subtitle: '"Born of the Moon God (Iah)"',
+    literalBreakdown:
+      'Crescent Moon Iah (𓇹) + Three Fox-skins Mes + Cloth s (𓄟𓋴 "born of").',
+    mnemonic:
+      'CRESCENT MOON + Birth-tails = AH-MOSE ("Born of the Moon")—just like Ra-messes ("Born of Ra") and Thut-mose ("Born of Thoth")!',
+    luxorLocations: ['Karnak 8th Pylon & Stelae', 'Luxor Museum'],
+  }),
+
+  // 18. QUEEN AHMOSE-NEFERTARI (Deified Patroness of the Theban Necropolis!)
+  makeCartoucheCard({
+    id: 'cartouche-ahmose-nefertari-nomen',
+    layout: cartouche(
+      'nomen',
+      h(g('N11'), g('F31'), g('S29')),
+      h(g('F35'), v(g('D21'), g('X1'))),
+      h(g('M17'), g('D4'), g('B1'))
+    ),
+    transliteration: 'jꜥḥ-ms nfrt-jrj',
+    pronounce: 'Ahmose-Nefertari',
+    meaning: 'Queen Ahmose-Nefertari (Royal Cartouche)',
+    subtitle: '"Born of the Moon, Beautiful Companion"',
+    literalBreakdown:
+      'Crescent Moon + Birth-tails (𓇹𓄟𓋴 Ahmose) + Nefer + r + t + Reed + Eye + Queen (𓄤𓂋𓏏𓇋𓁹𓁐 Nefertari).',
+    mnemonic:
+      'Moon-born (Ahmose) + Nefer-tari! Often painted with sacred black skin of resurrection in Deir el-Medina & Nobles\' tombs across Luxor\'s West Bank!',
+    luxorLocations: ['Deir el-Medina Tombs', 'Tombs of the Nobles', 'Karnak'],
+  }),
+
+  // 19. AMENHOTEP I (Karnak Alabaster Chapel & Deir el-Medina Patron!)
+  makeCartoucheCard({
+    id: 'cartouche-amenhotep1-prenomen',
+    layout: cartouche('prenomen', g('N5'), g('D45'), g('D28')),
+    transliteration: 'ḏsr-kꜣ-rꜥ',
+    pronounce: 'Djeserkare',
+    meaning: 'Amenhotep I (Throne Name)',
+    subtitle: '"Holy is the Ka-Soul of Ra"',
+    literalBreakdown:
+      'Sun Ra (𓇳) + Arm Brandishing Sacred Wand Djeser (𓂦 "holy") + Upraised Ka Arms (𓂓).',
+    mnemonic:
+      'Sun + Sacred Wand-Arm + Upraised Ka-Arms = DJESER-KA-RE (Amenhotep I, whose calcite bark shrine stands intact in Karnak\'s Open-Air Museum)!',
+    luxorLocations: ['Alabaster Chapel of Amenhotep I (Karnak Open-Air Museum)', 'Deir el-Medina'],
+  }),
+  makeCartoucheCard({
+    id: 'cartouche-amenhotep1-nomen',
+    layout: cartouche(
+      'nomen',
+      h(g('M17'), v(g('Y5'), g('N35'))),
+      v(g('R4'), h(g('X1'), g('Q3')))
+    ),
+    transliteration: 'jmn-ḥtp',
+    pronounce: 'Amenhotep (I)',
+    meaning: 'Amenhotep I (Birth Name)',
+    subtitle: '"Amun is Satisfied"',
+    literalBreakdown:
+      'Amun (𓇋𓏠𓈖) + Offering Mat Hotep with t & p (𓊵𓏏𓊪)—clean and unadorned without later geographic epithets.',
+    mnemonic:
+      'Pure Amun + Hotep without "Heqa-Waset" or "Heqa-Iunu" = AMENHOTEP I, worshiped alongside his mother Ahmose-Nefertari by the Valley of the Kings workmen!',
+    luxorLocations: ['Karnak Open-Air Museum', 'Deir el-Medina Tombs & Stelae'],
+  }),
+
+  // 20. THUTMOSE II (18th Dynasty — Karnak 4th Pylon!)
+  makeCartoucheCard({
+    id: 'cartouche-thutmose2-prenomen',
+    layout: cartouche('prenomen', g('N5'), h(g('O29'), g('L1')), g('N35')),
+    transliteration: 'ꜥꜣ-ḫpr-n-rꜥ',
+    pronounce: 'Aakheperenre',
+    meaning: 'Thutmose II (Throne Name)',
+    subtitle: '"Great is the Form of Ra"',
+    literalBreakdown:
+      'Sun Ra (𓇳) + Great Column Aa (𓉻) + Scarab Kheper (𓆣) + Single Water Wave en (𓈖 "of").',
+    mnemonic:
+      'Spot the difference: Sun+Great+Scarab + KA-ARMS (𓂓) = Thutmose I; + WAVE (𓈖) = Thutmose II; + 3 STROKES (𓏥) = Amenhotep II!',
+    luxorLocations: ['Karnak 4th Pylon & Open-Air Museum Festival Gate', 'Deir el-Bahari'],
+  }),
+  makeCartoucheCard({
+    id: 'cartouche-thutmose2-nomen',
+    layout: cartouche(
+      'nomen',
+      g('G26'),
+      h(g('F31'), g('S29')),
+      h(g('F35'), g('N28'))
+    ),
+    transliteration: 'ḏḥwtj-ms nfr-ḫꜥw',
+    pronounce: 'Thutmose Neferkhau',
+    meaning: 'Thutmose II (Birth Name)',
+    subtitle: '"Born of Thoth, Beautiful of Crowns"',
+    literalBreakdown:
+      'Thoth Ibis (𓅝) + Birth-tails Mes + s (𓄟𓋴) + Nefer (𓄤) + Shining Sunrise Crown Kha (𓈍).',
+    mnemonic:
+      'Thutmose + Nefer-Kha ("Beautiful of Appearances/Crowns") = THUTMOSE II (husband of Hatshepsut and father of Thutmose III)!',
+    luxorLocations: ['Karnak Open-Air Museum & 8th Pylon'],
+  }),
+
+  // 21. AMENHOTEP II (18th Dynasty — KV35 & Karnak!)
+  makeCartoucheCard({
+    id: 'cartouche-amenhotep2-prenomen',
+    layout: cartouche('prenomen', g('N5'), h(g('O29'), g('L1')), g('Z2')),
+    transliteration: 'ꜥꜣ-ḫprw-rꜥ',
+    pronounce: 'Aakheperure',
+    meaning: 'Amenhotep II (Throne Name — Tomb KV35)',
+    subtitle: '"Great are the Manifestations of Ra"',
+    literalBreakdown:
+      'Sun Ra (𓇳) + Great Column Aa (𓉻) + Scarab Kheper (𓆣) + Three Plural Strokes (𓏥).',
+    mnemonic:
+      'Sun + Great Column + Scarab + 3 Plural Strokes = AA-KHEPERU-RE (Amenhotep II, athletic archer-king buried in KV35)!',
+    luxorLocations: ['Karnak 8th Pylon & Festival Pavilion', 'Valley of the Kings KV35', 'Luxor Museum'],
+  }),
+  makeCartoucheCard({
+    id: 'cartouche-amenhotep2-nomen',
+    layout: cartouche(
+      'nomen',
+      h(g('M17'), v(g('Y5'), g('N35'))),
+      v(g('R4'), h(g('X1'), g('Q3'))),
+      h(g('R8'), g('S38'), g('O28'))
+    ),
+    transliteration: 'jmn-ḥtp nṯr-ḥqꜣ-jwnw',
+    pronounce: 'Amenhotep Netjer-heqa-Iunu',
+    meaning: 'Amenhotep II (Birth Name)',
+    subtitle: '"Amun is Satisfied, Divine Ruler of Heliopolis"',
+    literalBreakdown:
+      'Amun (𓇋𓏠𓈖) + Hotep (𓊵𓏏𓊪) + God Flag + Crook + Pillar (𓊹𓋾𓉺 "God, Ruler of Heliopolis").',
+    mnemonic:
+      'Amenhotep II ends in God + Crook + Pillar (Heliopolis), whereas his son Amenhotep III ends in Crook + Plumed Waset Scepter (Luxor)!',
+    luxorLocations: ['Karnak South Axis & Open-Air Museum', 'KV35'],
+  }),
+
+  // 22. THUTMOSE IV (18th Dynasty — KV43 & Karnak!)
+  makeCartoucheCard({
+    id: 'cartouche-thutmose4-prenomen',
+    layout: cartouche('prenomen', g('N5'), g('Y5'), h(g('L1'), g('Z2'))),
+    transliteration: 'mn-ḫprw-rꜥ',
+    pronounce: 'Menkheperure',
+    meaning: 'Thutmose IV (Throne Name — Tomb KV43)',
+    subtitle: '"Lasting are the Manifestations of Ra"',
+    literalBreakdown:
+      'Sun Ra (𓇳) + Senet Game Board Men (𓏠) + Scarab Kheper (𓆣) + Three Plural Strokes (𓏥).',
+    mnemonic:
+      'Look closely for those THREE PLURAL STROKES (𓏥)! Without 3 strokes (Men-kheper-Re) = Thutmose III; WITH 3 strokes (Men-kheperu-Re) = his grandson THUTMOSE IV (Dream Stela king)!',
+    luxorLocations: ['Sandstone Peristyle Court (Karnak Open-Air Museum)', 'Luxor Museum', 'KV43'],
+  }),
+  makeCartoucheCard({
+    id: 'cartouche-thutmose4-nomen',
+    layout: cartouche(
+      'nomen',
+      g('G26'),
+      h(g('F31'), g('S29')),
+      h(g('N28'), g('N28'), g('Z2'))
+    ),
+    transliteration: 'ḏḥwtj-ms ḫꜥ-ḫꜥw',
+    pronounce: 'Thutmose Khakhau',
+    meaning: 'Thutmose IV (Birth Name)',
+    subtitle: '"Born of Thoth, Shining of Crowns"',
+    literalBreakdown:
+      'Thoth Ibis (𓅝) + Birth-tails Mes + s (𓄟𓋴) + Double Sunrise Crowns + Plural (𓈍𓈍𓏥 "Shining of Crowns").',
+    mnemonic:
+      'Thutmose + Double Rising-Sun Crowns = THUTMOSE IV!',
+    luxorLocations: ['Karnak Open-Air Museum'],
+  }),
+
+  // 23. QUEEN TIYE (Great Royal Wife of Amenhotep III!)
+  makeCartoucheCard({
+    id: 'cartouche-tiye-nomen',
+    layout: cartouche('nomen', g('X1'), g('U33'), h(g('M17'), g('M17')), g('B1')),
+    transliteration: 'tjj',
+    pronounce: 'Tiye',
+    meaning: 'Queen Tiye (Great Royal Wife of Amenhotep III)',
+    subtitle: 'Mother of Akhenaten & grandmother of Tutankhamun',
+    literalBreakdown:
+      'Bread Loaf t (𓏏) + Slender Pestle ti (𓍘) + Double Reed Leaves y (𓇋𓇋) + Seated Queen (𓁐).',
+    mnemonic:
+      'Short, regal phonetic cartouche: T + TI + Y = QUEEN TIYE, sculpted standing high beside Amenhotep III\'s legs on the Colossi of Memnon!',
+    luxorLocations: ['Colossi of Memnon', 'Tomb of Kheruef (TT192)', 'Luxor Museum'],
+  }),
+
+  // 24. AKHENATEN (18th Dynasty — Luxor Museum Talatat Wall!)
+  makeCartoucheCard({
+    id: 'cartouche-akhenaten-prenomen',
+    layout: cartouche(
+      'prenomen',
+      g('N5'),
+      h(g('F35'), g('L1'), g('Z2')),
+      h(g('T21'), g('N35'), g('N5'))
+    ),
+    transliteration: 'nfr-ḫprw-rꜥ wꜥ-n-rꜥ',
+    pronounce: 'Neferkheperure Waenre',
+    meaning: 'Akhenaten / Amenhotep IV (Throne Name)',
+    subtitle: '"Beautiful are the Forms of Ra, The Unique One of Ra"',
+    literalBreakdown:
+      'Sun Ra (𓇳) + Nefer + Scarab + Plural (𓄤𓆣𓏥) + Single-Barbed Harpoon Wa + Wave en + Sun Ra (𓌡𓈖𓇳 "Unique One of Ra").',
+    mnemonic:
+      'Spot the HARPOON (𓌡 Wa = "Unique One of Ra") below Nefer + Scarab = AKHENATEN on the painted talatat wall in the Luxor Museum!',
+    luxorLocations: ['Luxor Museum Reconstructed Talatat Wall (from East Karnak)'],
+  }),
+  makeCartoucheCard({
+    id: 'cartouche-akhenaten-nomen',
+    layout: cartouche(
+      'nomen',
+      h(g('M17'), v(g('X1'), g('N35')), g('N5')),
+      h(g('G25'), g('N35'))
+    ),
+    transliteration: 'ꜣḫ-n-jtn',
+    pronounce: 'Akhenaten',
+    meaning: 'Akhenaten (Adopted Name)',
+    subtitle: '"Effective Spirit for the Aten"',
+    literalBreakdown:
+      'Aten (𓇋𓏏𓈖𓇳, honored first!) + Shaggy-Crested Ibis Akh (𓅜 "effective") + Wave en (𓈖 "for").',
+    mnemonic:
+      'Aten at the front + Crested Ibis Akh = AKH-EN-ATEN (replacing his outlawed birth name Amenhotep)!',
+    luxorLocations: ['Luxor Museum Akhenaten Gallery', 'East Karnak Gempaaten blocks'],
+  }),
+
+  // 25. AY (18th Dynasty — KV62 Burial Wall & Tomb WV23!)
+  makeCartoucheCard({
+    id: 'cartouche-ay-prenomen',
+    layout: cartouche(
+      'prenomen',
+      g('N5'),
+      h(g('L1'), g('L1'), g('Z2')),
+      h(g('D4'), g('C10'))
+    ),
+    transliteration: 'ḫpr-ḫprw-rꜥ jr-mꜣꜥt',
+    pronounce: 'Kheperkheperure Irmaat',
+    meaning: 'Ay (Throne Name)',
+    subtitle: '"Everlasting are the Manifestations of Ra, Who Does Maat"',
+    literalBreakdown:
+      'Sun Ra (𓇳) + Double Scarabs + Plural (𓆣𓆣𓏥) + Eye Ir ("who does") + Goddess Maat (𓁹𓁦).',
+    mnemonic:
+      'TWO SCARABS side by side + Eye & Maat = Pharaoh AY (shown wearing the leopard skin performing Tutankhamun\'s funeral rite on KV62\'s North Wall)!',
+    luxorLocations: ['KV62 Tutankhamun Burial Wall', 'Western Valley Tomb WV23', 'Medinet Habu'],
+  }),
+  makeCartoucheCard({
+    id: 'cartouche-ay-nomen',
+    layout: cartouche(
+      'nomen',
+      h(g('R8'), v(g('M17'), g('X1'), g('I9'))),
+      h(g('M17'), g('G1'), g('Z4'), g('A40'))
+    ),
+    transliteration: 'jt-nṯr ꜣj',
+    pronounce: 'It-Netjer Ay',
+    meaning: 'Ay (Birth Cartouche — "God\'s Father Ay")',
+    subtitle: 'Kept his senior court title "God\'s Father" right inside his royal cartouche!',
+    literalBreakdown:
+      'God Flag + t + f (𓊹𓇋𓏏𓆑 jt-nṯr = "God\'s Father") + Reed + Vulture + Strokes (𓇋𓄿𓏭 Ay).',
+    mnemonic:
+      'The only pharaoh who put "God\'s Father" (𓊹𓏏𓆑) inside his birth cartouche before Vulture-Reed = AY!',
+    luxorLocations: ['KV62 Tutankhamun Burial Wall', 'Western Valley WV23'],
+  }),
+
+  // 26. QUEEN NEFERTARI (19th Dynasty — QV66 & Luxor Temple Colossi!)
+  makeCartoucheCard({
+    id: 'cartouche-nefertari-nomen',
+    layout: cartouche(
+      'nomen',
+      h(g('G14'), g('X1'), g('U7')),
+      h(g('F35'), v(g('D21'), g('X1'))),
+      h(g('M17'), g('D4'), g('Z4'), g('B1'))
+    ),
+    transliteration: 'nfrt-jrj mrjt-mwt',
+    pronounce: 'Nefertari Meritmut',
+    meaning: 'Queen Nefertari (Great Royal Wife of Ramesses II — QV66)',
+    subtitle: '"Beautiful Companion, Beloved of Goddess Mut"',
+    literalBreakdown:
+      'Mother-Vulture Mut + Loaf + Hoe (𓅐𓏏𓌻 "Beloved of Mut", honored at the top!) + Nefer + r + t + Reed + Eye + Strokes + Queen (𓄤𓂋𓏏𓇋𓁹𓏭𓁐 Nefertari).',
+    mnemonic:
+      'Vulture Mut ("Beloved of Mut") at top + NEFER Lute (𓄤) = QUEEN NEFERTARI! Spot her beside Ramesses II\'s calves on Luxor Temple colossi and throughout her breathtaking tomb QV66!',
+    luxorLocations: [
+      'Valley of the Queens Tomb QV66',
+      'Beside Ramesses II Colossi at Luxor Temple',
+      'Ramesseum',
+    ],
+  }),
+
+  // 27. SETI II (19th Dynasty — Karnak First Court Triple Shrine & KV15!)
+  makeCartoucheCard({
+    id: 'cartouche-seti2-prenomen',
+    layout: cartouche(
+      'prenomen',
+      g('N5'),
+      h(g('F12'), g('L1'), g('Z2')),
+      v(g('U21'), g('N35'), g('N5'))
+    ),
+    transliteration: 'wsr-ḫprw-rꜥ stp-n-rꜥ',
+    pronounce: 'Userkheperure Setepenre',
+    meaning: 'Seti II (Throne Name — Tomb KV15)',
+    subtitle: '"Powerful are the Manifestations of Ra, Chosen of Ra"',
+    literalBreakdown:
+      'Sun Ra (𓇳) + Jackal-staff User (𓄊) + Scarab + Plural (𓆣𓏥) + Setep-en-Ra (𓍉𓈖𓇳).',
+    mnemonic:
+      'Swaps Maat in Ramesses II\'s cartouche for a SCARAB (User-KHEPERU-Re instead of User-MAAT-Re) = SETI II, builder of the sandstone Triple Bark Shrine right inside Karnak\'s entrance courtyard!',
+    luxorLocations: ['Triple Bark Shrine of Seti II (Karnak First Court)', 'Valley of the Kings KV15'],
+  }),
+  makeCartoucheCard({
+    id: 'cartouche-seti2-nomen',
+    layout: cartouche(
+      'nomen',
+      h(g('M17'), v(g('Y5'), g('N35')), g('U7')),
+      h(g('C7'), g('M17'), g('Z4'))
+    ),
+    transliteration: 'stj mr-n-jmn',
+    pronounce: 'Seti Merenamun ( / Merenptah)',
+    meaning: 'Seti II (Birth Name)',
+    subtitle: '"He of Seth, Beloved of Amun / Ptah"',
+    literalBreakdown:
+      'Amun + Hoe (𓇋𓏠𓈖𓌻 "Beloved of Amun", or Ptah) + Seated Seth Deity with reed & strokes (𓁣𓇋𓏭 Seti).',
+    mnemonic:
+      'Pair this Seti cartouche with User-kheperu-Re (Jackal + Scarab) to distinguish Seti II from Seti I (Men-maat-Re)!',
+    luxorLocations: ['Karnak First Courtyard Triple Shrine & Small Sphinxes', 'KV15'],
+  }),
+
+  // 28. FEMALE PHARAOH TAUSERT / TWOSRET (19th Dynasty — Open Tomb KV14!)
+  makeCartoucheCard({
+    id: 'cartouche-tausert-prenomen',
+    layout: cartouche(
+      'prenomen',
+      h(g('G39'), g('X1'), g('N5')),
+      h(g('M17'), v(g('Y5'), g('N35')), g('U7'))
+    ),
+    transliteration: 'zꜣt-rꜥ mrjt-jmn',
+    pronounce: 'Sitre Meryamun',
+    meaning: 'Queen-Pharaoh Tausert / Twosret (Throne Name — KV14)',
+    subtitle: '"Daughter of Ra, Beloved of Amun"',
+    literalBreakdown:
+      'Duck + Loaf t + Sun (𓅭𓏏𓇳 Sit-Ra = "Daughter of Ra") + Amun + Hoe (𓇋𓏠𓈖𓌻 "Beloved of Amun").',
+    mnemonic:
+      'Literally puts "DAUGHTER OF RA" (Duck + t + Sun) inside her throne cartouche = Female Pharaoh TAUSERT, builder of cavernous tomb KV14 in the Valley of the Kings!',
+    luxorLocations: ['Valley of the Kings Tomb KV14 (one of the largest open tombs!)'],
+  }),
+  makeCartoucheCard({
+    id: 'cartouche-tausert-nomen',
+    layout: cartouche(
+      'nomen',
+      h(g('G14'), g('X1'), g('U21'), g('N35')),
+      h(g('N16'), g('F12'), g('D21'), g('X1'))
+    ),
+    transliteration: 'tꜣ-wsrt stp-n-mwt',
+    pronounce: 'Tausert Setepenmut',
+    meaning: 'Queen-Pharaoh Tausert (Birth Name — KV14)',
+    subtitle: '"The Powerful Lady, Chosen of Goddess Mut"',
+    literalBreakdown:
+      'Goddess Mut + Adze Setep + Wave en (𓅐𓏏𓍉𓈖 "Chosen of Mut") + Land ta + Jackal wsr + r + t (𓇾𓄊𓂋𓏏 Ta-Useret = "The Mighty Female One").',
+    mnemonic:
+      'Chosen of Vulture-Goddess MUT + Land & Jackal-staff (Ta-Useret) = TAUSERT!',
+    luxorLocations: ['Valley of the Kings KV14'],
+  }),
+
+  // 29. RAMESSES V (20th Dynasty — Co-Owner of KV9!)
+  makeCartoucheCard({
+    id: 'cartouche-ramesses5-prenomen',
+    layout: cartouche(
+      'prenomen',
+      g('N5'),
+      h(g('F12'), g('C10')),
+      h(g('S29'), g('L1'), g('N35'), g('N5'))
+    ),
+    transliteration: 'wsr-mꜣꜥt-rꜥ sḫpr-n-rꜥ',
+    pronounce: 'Usermaatre Sekheperenre',
+    meaning: 'Ramesses V (Throne Name — Tomb KV9)',
+    subtitle: '"Powerful is the Truth of Ra, Whom Ra Brought Into Being"',
+    literalBreakdown:
+      'Usermaatre (𓇳𓄊𓁦) + Cloth s + Scarab kheper + Wave en + Sun Ra (𓋴𓆣𓈖𓇳 "whom Ra created").',
+    mnemonic:
+      'In KV9\'s outer corridors, spot Usermaatre ending in Cloth + SCARAB (Se-kheper-en-Re) = RAMESSES V (before his uncle Ramesses VI took over the inner chambers)!',
+    luxorLocations: ['Valley of the Kings Tomb KV9 (Ramesses V & VI)'],
+  }),
+  makeCartoucheCard({
+    id: 'cartouche-ramesses5-nomen',
+    layout: cartouche(
+      'nomen',
+      h(g('N5'), g('F31'), g('S29'), g('M23')),
+      h(g('M17'), v(g('Y5'), g('N35')), g('D2'), g('F23'), g('I9'))
+    ),
+    transliteration: 'rꜥ-ms-sw jmn-ḥr-ḫpš.f',
+    pronounce: 'Ramesses Amun-her-khepeshef',
+    meaning: 'Ramesses V (Birth Name — Tomb KV9)',
+    subtitle: '"Ra Bore Him, Amun is Upon His Strong Arm"',
+    literalBreakdown:
+      'Ramesses (𓇳𓄟𓋴𓇓) + Amun + Face her + Foreleg khepesh + Viper f (𓇋𓏠𓈖𓁷𓄗𓆑).',
+    mnemonic:
+      'Has Amun-her-khepeshef WITHOUT the "Netjer-heqa-Iunu" (God-Crook-Pillar) that Ramesses VI added!',
+    luxorLocations: ['Valley of the Kings Tomb KV9'],
+  }),
+
+  // 30. RAMESSES IX (20th Dynasty — Open Tomb KV6 in Central Valley!)
+  makeCartoucheCard({
+    id: 'cartouche-ramesses9-prenomen',
+    layout: cartouche(
+      'prenomen',
+      g('N5'),
+      h(g('F35'), g('D28')),
+      v(g('U21'), g('N35'), g('N5'))
+    ),
+    transliteration: 'nfr-kꜣ-rꜥ stp-n-rꜥ',
+    pronounce: 'Neferkare Setepenre',
+    meaning: 'Ramesses IX (Throne Name — Tomb KV6)',
+    subtitle: '"Beautiful is the Ka-Soul of Ra, Chosen of Ra"',
+    literalBreakdown:
+      'Sun Ra (𓇳) + Nefer Lute (𓄤) + Upraised Ka Arms (𓂓) + Setep-en-Ra (𓍉𓈖𓇳).',
+    mnemonic:
+      'Revives the ancient Old Kingdom name NEFER-KA-RE (Sun + Nefer + Ka-arms) + Chosen of Ra = RAMESSES IX, whose wide corridor tomb KV6 sits right across from KV62 in the Valley!',
+    luxorLocations: ['Valley of the Kings Tomb KV6', 'Karnak 7th Pylon Eastern Wall'],
+  }),
+  makeCartoucheCard({
+    id: 'cartouche-ramesses9-nomen',
+    layout: cartouche(
+      'nomen',
+      h(g('M17'), v(g('Y5'), g('N35')), g('U7')),
+      h(g('N5'), g('F31'), g('S29'), g('M23')),
+      h(g('N28'), g('G17'), g('R19'))
+    ),
+    transliteration: 'rꜥ-ms-sw ḫꜥ-m-wꜣst mrr-jmn',
+    pronounce: 'Ramesses Khaemwaset Mereramun',
+    meaning: 'Ramesses IX (Birth Name — Tomb KV6)',
+    subtitle: '"Ra Bore Him, Shining in Thebes (Luxor), Beloved of Amun"',
+    literalBreakdown:
+      'Beloved of Amun + Ramesses + Sunrise Kha + Owl em + Plumed Luxor Scepter Waset (𓈍𓅓𓋆 "Shining in Luxor/Thebes")!',
+    mnemonic:
+      'Look for Kha-em-WASET (Sunrise + Owl + Luxor Scepter = "Shining in Luxor") inside a Ramesses cartouche = RAMESSES IX (KV6)!',
+    luxorLocations: ['Valley of the Kings Tomb KV6', 'Karnak'],
+  }),
+
+  // 31. TAHARQA (25th Dynasty Kushite Pharaoh — Karnak Giant Column!)
+  makeCartoucheCard({
+    id: 'cartouche-taharqa-prenomen',
+    layout: cartouche(
+      'prenomen',
+      g('N5'),
+      h(g('F35'), v(g('X1'), g('G17')), g('M9')),
+      g('D43')
+    ),
+    transliteration: 'ḫwj-nfrtm-rꜥ',
+    pronounce: 'Khuinefertemre',
+    meaning: 'Taharqa (Throne Name)',
+    subtitle: '"Nefertem and Ra Protect Him"',
+    literalBreakdown:
+      'Sun Ra (𓇳) + Nefertem with Lotus Blossom (𓄤𓏏𓅓𓆸) + Arm Wielding Royal Flail Khui (𓂤 "protects").',
+    mnemonic:
+      'Lotus-God Nefertem + Flail-Arm = TAHARQA, the great Nubian/Kushite pharaoh whose single 21-meter papyrus column towers over Karnak\'s First Courtyard!',
+    luxorLocations: ['Kiosk of Taharqa (Karnak First Court)', 'Edifice of Taharqa by Karnak Sacred Lake'],
+  }),
+  makeCartoucheCard({
+    id: 'cartouche-taharqa-nomen',
+    layout: cartouche('nomen', g('X1'), g('O4'), g('D21'), g('N29')),
+    transliteration: 't-h-r-q',
+    pronounce: 'Taharqa',
+    meaning: 'Taharqa (Birth Name — Spelled Phonetically!)',
+    subtitle: '25th Dynasty King of Kush and Egypt',
+    literalBreakdown:
+      'Bread Loaf T (𓏏) + Courtyard H (𓉔) + Mouth R (𓂋) + Hill-Slope Q (𓈎)!',
+    mnemonic:
+      '4 simple Tier 1 alphabet letters: T-H-R-Q = TAHARQA! Walk right up to the giant lone column in Karnak\'s entrance court and sound it out!',
+    luxorLocations: ['Karnak First Court Kiosk Column', 'Karnak Montu & Mut Temples'],
+  }),
+
+  // 32. PHILIP ARRHIDAEUS (Karnak Central Red Granite Bark Sanctuary!)
+  makeCartoucheCard({
+    id: 'cartouche-philip-prenomen',
+    layout: cartouche(
+      'prenomen',
+      h(g('N5'), g('U21'), g('D28'), g('N35')),
+      h(g('M17'), v(g('Y5'), g('N35')), g('U7'))
+    ),
+    transliteration: 'stp-kꜣ-n-rꜥ mrj-jmn',
+    pronounce: 'Setepkaenre Meryamun',
+    meaning: 'Philip Arrhidaeus (Egyptian Throne Name)',
+    subtitle: '"Chosen of the Ka of Ra, Beloved of Amun"',
+    literalBreakdown:
+      'Sun Ra + Adze Setep + Ka-arms + Wave en + Beloved of Amun.',
+    mnemonic:
+      'Half-brother and successor of Alexander the Great who rebuilt the polished pink-granite Sacred Boat Sanctuary at the very center of Karnak Temple!',
+    luxorLocations: ['Red Granite Bark Sanctuary of Philip Arrhidaeus (Heart of Karnak)'],
+  }),
+  makeCartoucheCard({
+    id: 'cartouche-philip-nomen',
+    layout: cartouche(
+      'nomen',
+      h(g('Q3'), g('M17'), g('E23')),
+      h(g('M17'), g('Q3'), g('G43'), g('S29'))
+    ),
+    transliteration: 'p-j-l-j-p-w-s',
+    pronounce: 'Pilipos (Philip)',
+    meaning: 'Philip Arrhidaeus (Birth Name — Spelled Alphabetically!)',
+    subtitle: 'Sound out P-I-L-I-P-O-S at the center of Karnak!',
+    literalBreakdown:
+      'Stool P (𓊪) + Reed I (𓇋) + Lion L (𓃭) + Reed I (𓇋) + Stool P (𓊪) + Quail O/W (𓅱) + Cloth S (𓋴)!',
+    mnemonic:
+      'Stand before Karnak\'s central granite shrine and read the alphabet signs: P-I-L-I-P-O-S = PHILIP (Alexander\'s brother)!',
+    luxorLocations: ['Central Granite Bark Sanctuary of Karnak Temple'],
+  }),
+
+  // 33. PTOLEMY (Karnak Monumental Khonsu Gate, Deir el-Medina & Upper Egypt!)
+  makeCartoucheCard({
+    id: 'cartouche-ptolemy-nomen',
+    layout: cartouche(
+      'nomen',
+      h(v(g('Q3'), g('X1')), g('Z7'), g('E23')),
+      h(g('Aa15'), g('M17'), g('Z4'), g('S29')),
+      h(g('S34'), v(g('I10'), g('X1'), g('N17')), v(g('Q3'), g('X1')), g('V28'), g('U7'))
+    ),
+    transliteration: 'p-t-w-l-m-j-s ꜥnḫ-ḏt mrj-ptḥ',
+    pronounce: 'Ptolemaios Ankh-djet Mery-Ptah',
+    meaning: 'Ptolemy (Ptolemaic Royal Cartouche — Rosetta Stone Spelling!)',
+    subtitle: '"Ptolemy, Living Forever, Beloved of Ptah"',
+    literalBreakdown:
+      'Stool P + Loaf T + Coil O/W + Lion L + Bar M + Reed-strokes Y + Cloth S (𓊪𓏏𓏲𓃭𓐝𓇋𓏭𓋴 = PTOLEMAIOS) + Ankh-Djet ("living forever") + Ptah-Hoe ("beloved of Ptah").',
+    mnemonic:
+      'The exact phonetic cartouche Champollion used to crack hieroglyphs on the Rosetta Stone! Read P-T-O-L-M-Y-S on Karnak\'s towering Khonsu Gateway (Bab el-Amara) & Deir el-Medina\'s Ptolemaic temple!',
+    luxorLocations: [
+      'Monumental Gateway of Ptolemy III (Bab el-Amara at Khonsu Temple, Karnak)',
+      'Ptolemaic Temple of Hathor at Deir el-Medina',
+      'Mut & Thoth Gates at Karnak & Medinet Habu',
+    ],
+  }),
+
+  // 34. CLEOPATRA VII (Ptolemaic Queen — Dendera, Coptos & Theban Stelae!)
+  makeCartoucheCard({
+    id: 'cartouche-cleopatra-nomen',
+    layout: cartouche(
+      'nomen',
+      h(g('N29'), g('E23'), g('M17'), g('Z7')),
+      h(g('Q3'), g('G1'), v(g('D46'), g('D21'))),
+      h(g('G1'), g('X1'))
+    ),
+    transliteration: 'q-l-j-w-p-ꜣ-d-r-ꜣ-t',
+    pronounce: 'Qliopadrat (Cleopatra)',
+    meaning: 'Cleopatra VII (Royal Cartouche — Spelled Alphabetically!)',
+    subtitle: 'Famous phonetic cartouche paired with Ptolemy to decipher hieroglyphs',
+    literalBreakdown:
+      'Hill Q (𓈎) + Lion L (𓃭) + Reed I (𓇋) + Coil O (𓏲) + Stool P (𓊪) + Vulture A (𓄿) + Hand D + Mouth R (𓂧/𓂋) + Vulture A (𓄿) + Feminine Loaf T (𓏏)!',
+    mnemonic:
+      'Notice how Lion 𓃭 ("L"), Stool 𓊪 ("P"), and Vulture 𓄿 ("A") match Ptolemy & Alexander—spelling K-L-E-O-P-A-T-R-A letter by letter!',
+    luxorLocations: ['Rear Exterior Wall of Dendera Temple (north of Luxor)', 'Karnak / Coptos Ptolemaic shrines'],
+  }),
 ];
 
 export const LUXOR_PHARAOH_PAIRS: PharaohPair[] = [
@@ -733,5 +1346,225 @@ export const LUXOR_PHARAOH_PAIRS: PharaohPair[] = [
     luxorSites: ['Valley of the Kings KV16', 'Karnak 2nd Pylon', 'Qurna Seti I Temple'],
     quickSpotterClue:
       '3-sign Throne Cartouche ends with a Leopard Head (𓄇): Sun + Senet Board + Leopard Head = Men-pehty-Re. Birth Cartouche is a pure 4-sign Ra-mes-s-s!',
+  },
+  {
+    id: 'nefertari',
+    rulerName: 'Queen Nefertari (Tomb QV66)',
+    role: 'Great Royal Wife',
+    dynasty: '19th Dynasty',
+    reign: '1279–1255 BCE',
+    nomenCardId: 'cartouche-nefertari-nomen',
+    luxorSites: ['Valley of the Queens QV66', 'Luxor Temple Ramesses II Colossi', 'Ramesseum'],
+    quickSpotterClue:
+      'Single royal cartouche starting with Vulture Mut + Hoe ("Beloved of Mut") above the Nefer Lute (𓄤) + Mouth + Eye!',
+  },
+  {
+    id: 'senusret-1',
+    rulerName: 'Senusret I / Sesostris I',
+    dynasty: '12th Dynasty (Middle Kingdom)',
+    reign: '1971–1926 BCE',
+    prenomenCardId: 'cartouche-senusret1-prenomen',
+    nomenCardId: 'cartouche-senusret1-nomen',
+    luxorSites: ['White Chapel of Senusret I (Karnak Open-Air Museum)', 'Luxor Museum'],
+    quickSpotterClue:
+      '3-sign Throne Cartouche: Sun (𓇳) + Scarab (𓆣) + Upraised Ka-Arms (𓂓) = Kheper-ka-Re.',
+  },
+  {
+    id: 'mentuhotep-2',
+    rulerName: 'Mentuhotep II',
+    dynasty: '11th Dynasty (Middle Kingdom)',
+    reign: '2055–2004 BCE',
+    prenomenCardId: 'cartouche-mentuhotep2-prenomen',
+    nomenCardId: 'cartouche-mentuhotep2-nomen',
+    luxorSites: ['Mortuary Temple next to Hatshepsut at Deir el-Bahari'],
+    quickSpotterClue:
+      'Throne Cartouche has Sun + Basket + Steering Oar (𓊤 Neb-hepet-Re). Birth Cartouche spells Montu + Hotep!',
+  },
+  {
+    id: 'ahmose-1',
+    rulerName: 'Ahmose I',
+    dynasty: '18th Dynasty',
+    reign: '1550–1525 BCE',
+    prenomenCardId: 'cartouche-ahmose1-prenomen',
+    nomenCardId: 'cartouche-ahmose1-nomen',
+    luxorSites: ['Karnak Stelae & 8th Pylon', 'Luxor Museum'],
+    quickSpotterClue:
+      'Birth Cartouche starts with the Crescent Moon (𓇹) + Birth-tails (𓄟) = Ah-mose ("Born of the Moon"). Throne Cartouche has Sun + Basket + Leopard Head (𓄇).',
+  },
+  {
+    id: 'ahmose-nefertari',
+    rulerName: 'Queen Ahmose-Nefertari',
+    role: 'Great Royal Wife',
+    dynasty: '18th Dynasty',
+    reign: '1550–1505 BCE',
+    nomenCardId: 'cartouche-ahmose-nefertari-nomen',
+    luxorSites: ['Deir el-Medina Tombs', 'Tombs of the Nobles', 'Karnak'],
+    quickSpotterClue:
+      'Combines Crescent Moon + Birth-tails (Ahmose) with Nefer + Eye + Queen (Nefertari) inside one cartouche!',
+  },
+  {
+    id: 'amenhotep-1',
+    rulerName: 'Amenhotep I',
+    dynasty: '18th Dynasty',
+    reign: '1525–1504 BCE',
+    prenomenCardId: 'cartouche-amenhotep1-prenomen',
+    nomenCardId: 'cartouche-amenhotep1-nomen',
+    luxorSites: ['Alabaster Bark Chapel (Karnak Open-Air Museum)', 'Deir el-Medina'],
+    quickSpotterClue:
+      '3-sign Throne Cartouche: Sun + Sacred Wand-Arm (𓂦) + Upraised Ka-Arms (𓂓) = Djeser-ka-Re.',
+  },
+  {
+    id: 'thutmose-2',
+    rulerName: 'Thutmose II',
+    dynasty: '18th Dynasty',
+    reign: '1492–1479 BCE',
+    prenomenCardId: 'cartouche-thutmose2-prenomen',
+    nomenCardId: 'cartouche-thutmose2-nomen',
+    luxorSites: ['Karnak 4th Pylon & Open-Air Museum', 'Deir el-Bahari'],
+    quickSpotterClue:
+      'Throne Cartouche has Sun + Great Column (𓉻) + Scarab + single Water Wave (𓈖) = Aa-kheper-en-Re.',
+  },
+  {
+    id: 'amenhotep-2',
+    rulerName: 'Amenhotep II (Tomb KV35)',
+    dynasty: '18th Dynasty',
+    reign: '1427–1400 BCE',
+    prenomenCardId: 'cartouche-amenhotep2-prenomen',
+    nomenCardId: 'cartouche-amenhotep2-nomen',
+    luxorSites: ['Karnak 8th Pylon & Festival Pavilion', 'Valley of the Kings KV35', 'Luxor Museum'],
+    quickSpotterClue:
+      'Throne Cartouche has Sun + Great Column (𓉻) + Scarab + 3 Plural Strokes (𓏥) = Aa-kheperu-Re.',
+  },
+  {
+    id: 'thutmose-4',
+    rulerName: 'Thutmose IV (Tomb KV43)',
+    dynasty: '18th Dynasty',
+    reign: '1400–1390 BCE',
+    prenomenCardId: 'cartouche-thutmose4-prenomen',
+    nomenCardId: 'cartouche-thutmose4-nomen',
+    luxorSites: ['Karnak Open-Air Museum Sandstone Court', 'Luxor Museum', 'KV43'],
+    quickSpotterClue:
+      'Looks just like Thutmose III (Sun + Senet Board + Scarab), PLUS 3 Plural Strokes (𓏥) = Men-kheperu-Re!',
+  },
+  {
+    id: 'tiye',
+    rulerName: 'Queen Tiye',
+    role: 'Great Royal Wife',
+    dynasty: '18th Dynasty',
+    reign: '1390–1352 BCE',
+    nomenCardId: 'cartouche-tiye-nomen',
+    luxorSites: ['Colossi of Memnon', 'Luxor Museum', 'Tomb TT192'],
+    quickSpotterClue:
+      'Compact phonetic cartouche beside Amenhotep III: Bread Loaf t + Slender Pestle ti (𓍘) + Double Reeds (𓇋𓇋) + Queen!',
+  },
+  {
+    id: 'akhenaten',
+    rulerName: 'Akhenaten (Amenhotep IV)',
+    dynasty: '18th Dynasty (Amarna)',
+    reign: '1352–1336 BCE',
+    prenomenCardId: 'cartouche-akhenaten-prenomen',
+    nomenCardId: 'cartouche-akhenaten-nomen',
+    luxorSites: ['Luxor Museum Painted Talatat Wall', 'East Karnak'],
+    quickSpotterClue:
+      'Throne Cartouche ends with the Harpoon (𓌡 Wa-en-Re = "Unique One of Ra"). Second Cartouche features Aten + Crested Ibis (𓅜 Akh-en-Aten).',
+  },
+  {
+    id: 'ay',
+    rulerName: 'Ay (Tomb WV23)',
+    dynasty: '18th Dynasty',
+    reign: '1323–1319 BCE',
+    prenomenCardId: 'cartouche-ay-prenomen',
+    nomenCardId: 'cartouche-ay-nomen',
+    luxorSites: ['KV62 Tutankhamun Burial Wall', 'Western Valley WV23', 'Medinet Habu'],
+    quickSpotterClue:
+      'Throne Cartouche has TWO Scarabs (𓆣𓆣). Second Cartouche uniquely starts with "God\'s Father" (𓊹𓏏𓆑 It-Netjer)!',
+  },
+  {
+    id: 'seti-2',
+    rulerName: 'Seti II (Tomb KV15)',
+    dynasty: '19th Dynasty',
+    reign: '1200–1194 BCE',
+    prenomenCardId: 'cartouche-seti2-prenomen',
+    nomenCardId: 'cartouche-seti2-nomen',
+    luxorSites: ['Karnak First Court Triple Bark Shrine', 'Valley of the Kings KV15'],
+    quickSpotterClue:
+      'Throne Cartouche pairs Jackal-staff User (𓄊) with a SCARAB (𓆣) instead of Maat: User-kheperu-Re!',
+  },
+  {
+    id: 'tausert',
+    rulerName: 'Tausert / Twosret (Tomb KV14)',
+    role: 'Female Pharaoh',
+    dynasty: '19th Dynasty',
+    reign: '1191–1189 BCE',
+    prenomenCardId: 'cartouche-tausert-prenomen',
+    nomenCardId: 'cartouche-tausert-nomen',
+    luxorSites: ['Valley of the Kings KV14'],
+    quickSpotterClue:
+      'Throne Cartouche starts with Duck + Loaf + Sun ("Daughter of Ra"). Birth Cartouche features Vulture Mut + Land & Jackal-staff!',
+  },
+  {
+    id: 'ramesses-5',
+    rulerName: 'Ramesses V (Tomb KV9)',
+    dynasty: '20th Dynasty',
+    reign: '1149–1145 BCE',
+    prenomenCardId: 'cartouche-ramesses5-prenomen',
+    nomenCardId: 'cartouche-ramesses5-nomen',
+    luxorSites: ['Valley of the Kings KV9 (Outer Corridors)'],
+    quickSpotterClue:
+      'Usermaatre Throne Cartouche ends in Cloth s + Scarab + Wave + Sun (𓋴𓆣𓈖𓇳 Se-kheper-en-Re).',
+  },
+  {
+    id: 'ramesses-9',
+    rulerName: 'Ramesses IX (Tomb KV6)',
+    dynasty: '20th Dynasty',
+    reign: '1129–1111 BCE',
+    prenomenCardId: 'cartouche-ramesses9-prenomen',
+    nomenCardId: 'cartouche-ramesses9-nomen',
+    luxorSites: ['Valley of the Kings KV6', 'Karnak 7th Pylon Wall'],
+    quickSpotterClue:
+      'Throne Cartouche has Nefer (𓄤) + Upraised Ka-Arms (𓂓): Nefer-ka-Re. Birth Cartouche includes Plumed Luxor Scepter (𓋆 Kha-em-Waset)!',
+  },
+  {
+    id: 'taharqa',
+    rulerName: 'Taharqa',
+    dynasty: '25th Dynasty (Kushite)',
+    reign: '690–664 BCE',
+    prenomenCardId: 'cartouche-taharqa-prenomen',
+    nomenCardId: 'cartouche-taharqa-nomen',
+    luxorSites: ['Giant Kiosk Column in Karnak First Court', 'Karnak Sacred Lake Edifice'],
+    quickSpotterClue:
+      'Birth Cartouche is 4 pure phonetic signs: Bread T (𓏏) + Courtyard H (𓉔) + Mouth R (𓂋) + Hill Q (𓈎) = T-H-R-Q!',
+  },
+  {
+    id: 'philip-arrhidaeus',
+    rulerName: 'Philip Arrhidaeus',
+    dynasty: 'Macedonian Dynasty',
+    reign: '323–317 BCE',
+    prenomenCardId: 'cartouche-philip-prenomen',
+    nomenCardId: 'cartouche-philip-nomen',
+    luxorSites: ['Central Red Granite Bark Sanctuary of Karnak'],
+    quickSpotterClue:
+      'Birth Cartouche spells P-I-L-I-P-O-S phonetically starting with Stool P (𓊪) + Reed I (𓇋) + Lion L (𓃭)!',
+  },
+  {
+    id: 'ptolemy',
+    rulerName: 'Ptolemy (Ptolemy III & Dynasty)',
+    dynasty: 'Ptolemaic Dynasty',
+    reign: '305–30 BCE',
+    nomenCardId: 'cartouche-ptolemy-nomen',
+    luxorSites: ['Karnak Khonsu Monumental Gate (Bab el-Amara)', 'Deir el-Medina Temple'],
+    quickSpotterClue:
+      'Starts with Stool P (𓊪) + Loaf T (𓏏) + Coil O (𓏲) + Lion L (𓃭) = P-T-O-L-M-Y-S (the Rosetta Stone key)!',
+  },
+  {
+    id: 'cleopatra-7',
+    rulerName: 'Cleopatra VII',
+    role: 'Female Pharaoh',
+    dynasty: 'Ptolemaic Dynasty',
+    reign: '51–30 BCE',
+    nomenCardId: 'cartouche-cleopatra-nomen',
+    luxorSites: ['Dendera Temple Rear Wall (north of Luxor)', 'Coptos / Thebaid'],
+    quickSpotterClue:
+      'Starts with Hill Q/K (𓈎) + Crouching Lion L (𓃭) + Reed I + Coil O + Stool P + Vulture A = K-L-E-O-P-A-T-R-A!',
   },
 ];

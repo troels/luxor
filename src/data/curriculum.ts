@@ -43,15 +43,15 @@ export const TIER_METADATA: TierMetadata[] = [
     tier: 5,
     title: 'Gods of Luxor & the Underworld',
     shortTitle: 'Gods',
-    description: '21 deities from Karnak\'s Theban Triad to Valley of the Kings guardians (Osiris, Anubis, Nut, Khepri, Meretseger, Night-Sun Ra).',
+    description: '40 deities from Karnak\'s Theban Triad to Valley of the Kings guardians (Amun-Ra, Osiris, Nut, Sekhmet, Min, Khnum, Meretseger...).',
     luxorPayoff: 'Identify every deity on temple walls, tomb corridors, sarcophagi, and starry ceilings.',
   },
   {
     tier: 6,
     title: 'Luxor & Valley of the Kings Cartouches',
     shortTitle: 'Pharaohs',
-    description: '28 Throne & Birth cartouches for 14 rulers across Karnak, Luxor Temple, Medinet Habu & open KV tombs (KV2, KV8, KV9, KV11, KV16, KV17, KV34, KV57, KV62).',
-    luxorPayoff: 'Walk into any temple or royal tomb in Luxor and read the exact pharaoh\'s name on the wall.',
+    description: '63 Royal Cartouches for 34 Pharaohs & Great Royal Wives from Mentuhotep II & Hatshepsut to Ramesses II, Nefertari, Taharqa & Cleopatra.',
+    luxorPayoff: 'Walk into any temple or royal tomb in Luxor and read the exact ruler\'s name on the wall.',
   },
 ];
 

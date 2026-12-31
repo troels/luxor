@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   BookOpen,
   Compass,
+  Crown,
   Flame,
   Gamepad2,
   Home,
@@ -27,6 +28,7 @@ import { type AppRoute, Dashboard } from './components/Dashboard';
 import { ArcadeMode } from './components/modes/ArcadeMode';
 import { DrillSession } from './components/modes/DrillSession';
 import { FieldGuide } from './components/modes/FieldGuide';
+import { NamesBySignFinder } from './components/modes/NamesBySignFinder';
 import { SrsSession, type SrsSessionMode } from './components/modes/SrsSession';
 import { StatueDecoder } from './components/modes/StatueDecoder';
 import { UnitOverview, type UnitNumber } from './components/modes/UnitOverview';
@@ -35,6 +37,7 @@ const VALID_ROUTES: AppRoute[] = [
   'home',
   'study',
   'drills',
+  'names',
   'decoder',
   'arcade',
   'guide',
@@ -290,6 +293,7 @@ export function App() {
       badge: dueCount > 0 ? dueCount : undefined,
     },
     { id: 'drills', label: 'Drills', icon: Swords },
+    { id: 'names', label: 'Names', icon: Crown },
     { id: 'decoder', label: 'Decoder', icon: Compass },
     { id: 'guide', label: 'Guide', icon: BookOpen },
   ];
@@ -471,6 +475,8 @@ export function App() {
           />
         )}
 
+        {route === 'names' && <NamesBySignFinder />}
+
         {route === 'decoder' && (
           <StatueDecoder
             key={decoderKey}
@@ -496,7 +502,7 @@ export function App() {
         aria-label="Mobile navigation"
         className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-amber-900/15 bg-[#f7f1e3]/95 backdrop-blur-md md:hidden dark:border-stone-800 dark:bg-[#141210]/95"
       >
-        <div className="grid grid-cols-5 px-1 pt-1">
+        <div className="grid grid-cols-6 px-0.5 pt-1">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = route === item.id;
@@ -526,7 +532,7 @@ export function App() {
                     </span>
                   )}
                 </div>
-                <span className="mt-0.5 text-[11px]">{item.label}</span>
+                <span className="mt-0.5 text-[10px] sm:text-[11px]">{item.label}</span>
               </button>
             );
           })}
