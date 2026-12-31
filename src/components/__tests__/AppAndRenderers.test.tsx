@@ -61,7 +61,7 @@ describe('QuadratRenderer, Cartouche Epigraphy & Mobile App Shell', () => {
     expect(onSelect).toHaveBeenCalledWith('G39');
   });
 
-  it('renders mobile & desktop navigation, unlocks all tiers, and flips wall direction in Field Guide', () => {
+  it('renders mobile & desktop navigation, unlocks all tiers, and flips wall direction in Field Guide', async () => {
     render(<App />);
 
     expect(
@@ -80,7 +80,9 @@ describe('QuadratRenderer, Cartouche Epigraphy & Mobile App Shell', () => {
     fireEvent.click(guideNavButtons[0]!);
 
     expect(
-      screen.getByRole('heading', { name: /Ramesses II \(Ramesses the Great\)/i })
+      await screen.findByRole('heading', {
+        name: /Ramesses II \(Ramesses the Great\)/i,
+      })
     ).toBeInTheDocument();
     const mirrorBtn = screen.getByRole('button', { name: /Wall LTR/i });
     fireEvent.click(mirrorBtn);
@@ -89,14 +91,14 @@ describe('QuadratRenderer, Cartouche Epigraphy & Mobile App Shell', () => {
     ).toBeInTheDocument();
   });
 
-  it('walks through the Luxor Statue Decoder direction check and clause decoding', () => {
+  it('walks through the Luxor Statue Decoder direction check and clause decoding', async () => {
     render(<App />);
 
     const decoderNavButtons = screen.getAllByRole('button', { name: /Decoder/i });
     fireEvent.click(decoderNavButtons[0]!);
 
     expect(
-      screen.getByText(/Step 1: Spot the Reading Direction/i)
+      await screen.findByText(/Step 1: Spot the Reading Direction/i)
     ).toBeInTheDocument();
 
     // Default monument (Ramesses II Colossus) is col-rtl -> Read Right -> Left
@@ -106,23 +108,23 @@ describe('QuadratRenderer, Cartouche Epigraphy & Mobile App Shell', () => {
     expect(screen.getByText(/Step 2 · Clause 1/i)).toBeInTheDocument();
   });
 
-  it('prompts to pass Lesson 1 in Drills when no lessons have been passed yet', () => {
+  it('prompts to pass Lesson 1 in Drills when no lessons have been passed yet', async () => {
     render(<App />);
 
     const drillNavButtons = screen.getAllByRole('button', { name: /^Drills$/i });
     fireEvent.click(drillNavButtons[0]!);
 
     expect(
-      screen.getByRole('heading', {
+      await screen.findByRole('heading', {
         name: /Pass Your First Lesson to Start Drilling/i,
       })
     ).toBeInTheDocument();
   });
 
-  it('opens dedicated Unit Overview pages showing every item in Units 1 through 7', () => {
+  it('opens dedicated Unit Overview pages showing every item in Units 1 through 7', async () => {
     render(<App />);
 
-    // Open Unit 6 (Pharaoh Cartouches) even while locked to inspect all 28 cartouches
+    // Open Unit 6 (Pharaoh Cartouches) even while locked to inspect all cartouches
     fireEvent.click(
       screen.getByRole('button', {
         name: /View Unit 6:/i,
@@ -130,7 +132,7 @@ describe('QuadratRenderer, Cartouche Epigraphy & Mobile App Shell', () => {
     );
 
     expect(
-      screen.getByText(/Unit 6 of 7 · 64 Items/i)
+      await screen.findByText(/Unit 6 of 7 · 64 Items/i)
     ).toBeInTheDocument();
     expect(
       screen.getByRole('heading', { name: /Ramesses II \(Throne Name\)/i })
@@ -148,14 +150,14 @@ describe('QuadratRenderer, Cartouche Epigraphy & Mobile App Shell', () => {
     ).toBeInTheDocument();
   });
 
-  it('filters Pharaohs, Gods, and Phrases in the Names tab by tapping the signs they contain', () => {
+  it('filters Pharaohs, Gods, and Phrases in the Names tab by tapping the signs they contain', async () => {
     render(<App />);
 
     const namesTabButtons = screen.getAllByRole('button', { name: /^Names$/i });
     fireEvent.click(namesTabButtons[0]!);
 
     expect(
-      screen.getByRole('heading', {
+      await screen.findByRole('heading', {
         name: /Pharaohs, Gods & Phrases — Find by Signs/i,
       })
     ).toBeInTheDocument();
@@ -211,7 +213,7 @@ describe('QuadratRenderer, Cartouche Epigraphy & Mobile App Shell', () => {
     ).toBeInTheDocument();
   });
 
-  it('translates a complete Karnak Temple room sentence word-by-word via the Karnak tab', () => {
+  it('translates a complete Karnak Temple room sentence word-by-word via the Karnak tab', async () => {
     render(<App />);
 
     const karnakTabButtons = screen.getAllByRole('button', {
@@ -220,7 +222,7 @@ describe('QuadratRenderer, Cartouche Epigraphy & Mobile App Shell', () => {
     fireEvent.click(karnakTabButtons[0]!);
 
     expect(
-      screen.getByRole('heading', {
+      await screen.findByRole('heading', {
         name: /Karnak Temple — Room Sentence Translator/i,
       })
     ).toBeInTheDocument();

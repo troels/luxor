@@ -15,8 +15,8 @@ import {
 } from 'lucide-react';
 import {
   ALL_CURRICULUM_CARDS,
-  ALL_KARNAK_SENTENCES,
-  LUXOR_INSCRIPTIONS,
+  INSCRIPTION_COUNT,
+  KARNAK_SENTENCE_COUNT,
   TIER_METADATA,
 } from '../data/curriculum';
 import {
@@ -153,7 +153,7 @@ export function Dashboard({
             <div className="mt-1 text-xl font-bold text-sky-800 dark:text-sky-300">
               {state.completedInscriptions.length}{' '}
               <span className="text-sm font-normal text-stone-500">
-                / {LUXOR_INSCRIPTIONS.length}
+                / {INSCRIPTION_COUNT}
               </span>
             </div>
           </div>
@@ -294,7 +294,7 @@ export function Dashboard({
               Karnak Rooms
             </div>
             <div className="text-xs text-stone-600 dark:text-stone-400">
-              {state.completedKarnakSentences.length}/{ALL_KARNAK_SENTENCES.length}{' '}
+              {state.completedKarnakSentences.length}/{KARNAK_SENTENCE_COUNT}{' '}
               wall sentences
             </div>
           </div>
@@ -521,14 +521,14 @@ export function Dashboard({
                   className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-sky-800/30 bg-white/85 px-3.5 py-2.5 text-xs font-bold text-sky-950 hover:border-sky-700 dark:border-sky-400/30 dark:bg-stone-900 dark:text-sky-200"
                 >
                   <Eye className="h-4 w-4" />
-                  View Unit ({LUXOR_INSCRIPTIONS.length})
+                  View Unit ({INSCRIPTION_COUNT})
                 </button>
                 <button
                   type="button"
                   onClick={() => onNavigate('decoder')}
                   className="min-h-11 shrink-0 rounded-xl bg-sky-900 px-4 py-2.5 text-xs font-bold text-white hover:bg-sky-800 dark:bg-sky-700 dark:hover:bg-sky-600"
                 >
-                  Open Statue Decoder ({state.completedInscriptions.length}/{LUXOR_INSCRIPTIONS.length})
+                  Open Statue Decoder ({state.completedInscriptions.length}/{INSCRIPTION_COUNT})
                 </button>
               </div>
             </div>

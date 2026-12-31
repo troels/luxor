@@ -223,7 +223,7 @@ export function FieldGuide() {
             return (
               <div
                 key={pair.id}
-                className="rounded-2xl border border-stone-300/90 bg-white/95 p-4 shadow-xs dark:border-stone-800 dark:bg-stone-900/95"
+                className="cv-auto rounded-2xl border border-stone-300/90 bg-white/95 p-4 shadow-xs dark:border-stone-800 dark:bg-stone-900/95"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
@@ -383,7 +383,7 @@ export function FieldGuide() {
                   return (
                     <div
                       key={sign.id}
-                      className="flex items-start gap-3 rounded-2xl border border-stone-300/85 bg-white/95 p-3 dark:border-stone-800 dark:bg-stone-900"
+                      className="cv-auto flex items-start gap-3 rounded-2xl border border-stone-300/85 bg-white/95 p-3 dark:border-stone-800 dark:bg-stone-900"
                     >
                       <div className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-xl bg-[#f7f0df] dark:bg-stone-950">
                         <span

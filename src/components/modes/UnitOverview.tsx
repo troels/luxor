@@ -14,9 +14,9 @@ import {
 } from 'lucide-react';
 import {
   CARDS_BY_TIER,
-  LUXOR_INSCRIPTIONS,
   TIER_METADATA,
 } from '../../data/curriculum';
+import { LUXOR_INSCRIPTIONS } from '../../data/inscriptions';
 import {
   getTierStats,
   isCardIntroduced,

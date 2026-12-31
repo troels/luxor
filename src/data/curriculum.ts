@@ -8,8 +8,10 @@ import { g } from './layoutHelpers';
 import { LUXOR_PHARAOH_PAIRS, TIER6_CARTOUCHE_CARDS } from './pharaohs';
 import { GLYPH_SIGN_MAP, GLYPH_SIGNS } from './signs';
 import { TIER4_FORMULA_CARDS, TIER5_GOD_CARDS } from './titlesAndGods';
-import { LUXOR_INSCRIPTIONS } from './inscriptions';
-import { ALL_KARNAK_SENTENCES, KARNAK_ROOMS } from './karnakRooms';
+
+/** Static counts so Dashboard renders without eagerly loading 130 kB of Karnak & Decoder ASTs */
+export const INSCRIPTION_COUNT = 12;
+export const KARNAK_SENTENCE_COUNT = 21;
 
 export const TIER_METADATA: TierMetadata[] = [
   {
@@ -102,10 +104,7 @@ export const CARDS_BY_TIER: Record<TierNumber, CurriculumCard[]> = {
 };
 
 export {
-  ALL_KARNAK_SENTENCES,
   GLYPH_SIGN_MAP,
   GLYPH_SIGNS,
-  KARNAK_ROOMS,
-  LUXOR_INSCRIPTIONS,
   LUXOR_PHARAOH_PAIRS,
 };

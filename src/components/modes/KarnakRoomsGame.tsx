@@ -12,7 +12,7 @@ import {
   RotateCcw,
   Sparkles,
 } from 'lucide-react';
-import { ALL_KARNAK_SENTENCES, KARNAK_ROOMS } from '../../data/curriculum';
+import { ALL_KARNAK_SENTENCES, KARNAK_ROOMS } from '../../data/karnakRooms';
 import { extractSignIds } from '../../data/layoutHelpers';
 import { shuffleArray } from '../../lib/quizEngine';
 import type {

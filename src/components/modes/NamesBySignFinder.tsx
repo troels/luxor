@@ -756,7 +756,7 @@ export function NamesBySignFinder() {
               return (
                 <article
                   key={entry.id}
-                  className="rounded-2xl border border-stone-300/90 bg-white/95 p-4 shadow-2xs dark:border-stone-800 dark:bg-stone-900/95"
+                  className="cv-auto rounded-2xl border border-stone-300/90 bg-white/95 p-4 shadow-2xs dark:border-stone-800 dark:bg-stone-900/95"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
@@ -888,7 +888,7 @@ export function NamesBySignFinder() {
             return (
               <article
                 key={entry.id}
-                className="rounded-2xl border border-stone-300/90 bg-white/95 p-4 shadow-2xs dark:border-stone-800 dark:bg-stone-900/95"
+                className="cv-auto rounded-2xl border border-stone-300/90 bg-white/95 p-4 shadow-2xs dark:border-stone-800 dark:bg-stone-900/95"
               >
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                   <div className="flex min-h-20 min-w-36 shrink-0 items-center justify-center rounded-xl border border-amber-900/15 bg-[#f7f0df] p-3 dark:border-amber-200/10 dark:bg-stone-950">

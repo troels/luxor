@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
   ALL_CURRICULUM_CARDS,
-  ALL_KARNAK_SENTENCES,
   CARD_BY_ID,
   GLYPH_SIGN_MAP,
   GLYPH_SIGNS,
-  KARNAK_ROOMS,
-  LUXOR_INSCRIPTIONS,
+  INSCRIPTION_COUNT,
+  KARNAK_SENTENCE_COUNT,
   LUXOR_PHARAOH_PAIRS,
 } from '../curriculum';
+import { LUXOR_INSCRIPTIONS } from '../inscriptions';
+import { ALL_KARNAK_SENTENCES, KARNAK_ROOMS } from '../karnakRooms';
 import { extractSignIds } from '../layoutHelpers';
 
 describe('Egyptological Curriculum & Unicode Integrity', () => {
@@ -75,6 +76,7 @@ describe('Egyptological Curriculum & Unicode Integrity', () => {
 
   it('validates all Tier 7 Luxor monument decoder inscriptions and clause options', () => {
     expect(LUXOR_INSCRIPTIONS.length).toBeGreaterThanOrEqual(8);
+    expect(INSCRIPTION_COUNT).toBe(LUXOR_INSCRIPTIONS.length);
 
     for (const insc of LUXOR_INSCRIPTIONS) {
       expect(insc.clauses.length).toBeGreaterThanOrEqual(4);
@@ -98,6 +100,7 @@ describe('Egyptological Curriculum & Unicode Integrity', () => {
   it('validates all 10 Karnak Temple Rooms and word-by-word sentence options', () => {
     expect(KARNAK_ROOMS).toHaveLength(10);
     expect(ALL_KARNAK_SENTENCES.length).toBeGreaterThanOrEqual(20);
+    expect(KARNAK_SENTENCE_COUNT).toBe(ALL_KARNAK_SENTENCES.length);
 
     const seenSentenceIds = new Set<string>();
     for (const room of KARNAK_ROOMS) {

@@ -7,7 +7,7 @@ import {
   MapPin,
   RotateCcw,
 } from 'lucide-react';
-import { LUXOR_INSCRIPTIONS } from '../../data/curriculum';
+import { LUXOR_INSCRIPTIONS } from '../../data/inscriptions';
 import { extractSignIds } from '../../data/layoutHelpers';
 import { shuffleArray } from '../../lib/quizEngine';
 import type { MonumentInscription, ReadingDirection } from '../../types/hieroglyph';

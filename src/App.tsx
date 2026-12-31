@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import {
   BookOpen,
   Compass,
@@ -26,14 +26,81 @@ import {
 import type { CurriculumCard, TierNumber } from './types/hieroglyph';
 import type { PersistedAppState, ReviewRating } from './types/srs';
 import { type AppRoute, Dashboard } from './components/Dashboard';
-import { ArcadeMode } from './components/modes/ArcadeMode';
-import { DrillSession } from './components/modes/DrillSession';
-import { FieldGuide } from './components/modes/FieldGuide';
-import { KarnakRoomsGame } from './components/modes/KarnakRoomsGame';
-import { NamesBySignFinder } from './components/modes/NamesBySignFinder';
-import { SrsSession, type SrsSessionMode } from './components/modes/SrsSession';
-import { StatueDecoder } from './components/modes/StatueDecoder';
-import { UnitOverview, type UnitNumber } from './components/modes/UnitOverview';
+import type { SrsSessionMode } from './components/modes/SrsSession';
+import type { UnitNumber } from './components/modes/UnitOverview';
+
+const loadArcadeMode = () =>
+  import('./components/modes/ArcadeMode').then((m) => ({
+    default: m.ArcadeMode,
+  }));
+const loadDrillSession = () =>
+  import('./components/modes/DrillSession').then((m) => ({
+    default: m.DrillSession,
+  }));
+const loadFieldGuide = () =>
+  import('./components/modes/FieldGuide').then((m) => ({
+    default: m.FieldGuide,
+  }));
+const loadKarnakRoomsGame = () =>
+  import('./components/modes/KarnakRoomsGame').then((m) => ({
+    default: m.KarnakRoomsGame,
+  }));
+const loadNamesBySignFinder = () =>
+  import('./components/modes/NamesBySignFinder').then((m) => ({
+    default: m.NamesBySignFinder,
+  }));
+const loadSrsSession = () =>
+  import('./components/modes/SrsSession').then((m) => ({
+    default: m.SrsSession,
+  }));
+const loadStatueDecoder = () =>
+  import('./components/modes/StatueDecoder').then((m) => ({
+    default: m.StatueDecoder,
+  }));
+const loadUnitOverview = () =>
+  import('./components/modes/UnitOverview').then((m) => ({
+    default: m.UnitOverview,
+  }));
+
+const ArcadeMode = lazy(loadArcadeMode);
+const DrillSession = lazy(loadDrillSession);
+const FieldGuide = lazy(loadFieldGuide);
+const KarnakRoomsGame = lazy(loadKarnakRoomsGame);
+const NamesBySignFinder = lazy(loadNamesBySignFinder);
+const SrsSession = lazy(loadSrsSession);
+const StatueDecoder = lazy(loadStatueDecoder);
+const UnitOverview = lazy(loadUnitOverview);
+
+function prefetchRouteChunk(target: AppRoute) {
+  switch (target) {
+    case 'study':
+      void loadSrsSession();
+      break;
+    case 'drills':
+      void loadDrillSession();
+      break;
+    case 'names':
+      void loadNamesBySignFinder();
+      break;
+    case 'karnak':
+      void loadKarnakRoomsGame();
+      break;
+    case 'decoder':
+      void loadStatueDecoder();
+      break;
+    case 'guide':
+      void loadFieldGuide();
+      break;
+    case 'arcade':
+      void loadArcadeMode();
+      break;
+    case 'unit':
+      void loadUnitOverview();
+      break;
+    default:
+      break;
+  }
+}
 
 const VALID_ROUTES: AppRoute[] = [
   'home',
@@ -351,6 +418,7 @@ export function App() {
                 <button
                   key={item.id}
                   type="button"
+                  onPointerEnter={() => prefetchRouteChunk(item.id)}
                   onClick={() => {
                     if (item.id === 'study') {
                       if (dueCount > 0) startReviewSession();
@@ -461,68 +529,76 @@ export function App() {
           />
         )}
 
-        {route === 'unit' && (
-          <UnitOverview
-            unit={activeUnit}
-            progressMap={state.progress}
-            completedInscriptions={state.completedInscriptions}
-            unlockAllTiers={state.settings.unlockAllTiers}
-            newCardsPerLesson={state.settings.newCardsPerLesson}
-            onSelectUnit={openUnit}
-            onStartUnitLesson={(tier) => startLessonSession(tier)}
-            onStartUnitDrill={(tier) => startDrillSession(tier)}
-            onOpenInscriptionInDecoder={openInscriptionInDecoder}
-            onToggleUnlockAll={toggleUnlockAll}
-            onBack={() => navigate('home')}
-          />
-        )}
+        <Suspense
+          fallback={
+            <div className="rounded-2xl border border-amber-900/15 bg-white/80 p-6 text-center text-sm font-bold text-stone-700 dark:border-stone-800 dark:bg-stone-900/80 dark:text-stone-300">
+              Loading Luxor hall…
+            </div>
+          }
+        >
+          {route === 'unit' && (
+            <UnitOverview
+              unit={activeUnit}
+              progressMap={state.progress}
+              completedInscriptions={state.completedInscriptions}
+              unlockAllTiers={state.settings.unlockAllTiers}
+              newCardsPerLesson={state.settings.newCardsPerLesson}
+              onSelectUnit={openUnit}
+              onStartUnitLesson={(tier) => startLessonSession(tier)}
+              onStartUnitDrill={(tier) => startDrillSession(tier)}
+              onOpenInscriptionInDecoder={openInscriptionInDecoder}
+              onToggleUnlockAll={toggleUnlockAll}
+              onBack={() => navigate('home')}
+            />
+          )}
 
-        {route === 'study' && (
-          <SrsSession
-            key={studySessionKey}
-            mode={studyMode}
-            initialCards={studyCards}
-            progressMap={state.progress}
-            onRateCard={handleRateCard}
-            onExit={() => navigate('home')}
-          />
-        )}
+          {route === 'study' && (
+            <SrsSession
+              key={studySessionKey}
+              mode={studyMode}
+              initialCards={studyCards}
+              progressMap={state.progress}
+              onRateCard={handleRateCard}
+              onExit={() => navigate('home')}
+            />
+          )}
 
-        {route === 'drills' && (
-          <DrillSession
-            progressMap={state.progress}
-            initialTier={drillTier}
-            onStartLesson={() => startLessonSession()}
-          />
-        )}
+          {route === 'drills' && (
+            <DrillSession
+              progressMap={state.progress}
+              initialTier={drillTier}
+              onStartLesson={() => startLessonSession()}
+            />
+          )}
 
-        {route === 'names' && <NamesBySignFinder />}
+          {route === 'names' && <NamesBySignFinder />}
 
-        {route === 'karnak' && (
-          <KarnakRoomsGame
-            completedSentences={state.completedKarnakSentences}
-            onCompleteSentence={handleCompleteKarnakSentence}
-          />
-        )}
+          {route === 'karnak' && (
+            <KarnakRoomsGame
+              completedSentences={state.completedKarnakSentences}
+              onCompleteSentence={handleCompleteKarnakSentence}
+            />
+          )}
 
-        {route === 'decoder' && (
-          <StatueDecoder
-            key={decoderKey}
-            completedInscriptions={state.completedInscriptions}
-            initialInscriptionId={decoderInscriptionId}
-            onCompleteInscription={handleCompleteInscription}
-          />
-        )}
+          {route === 'decoder' && (
+            <StatueDecoder
+              key={decoderKey}
+              completedInscriptions={state.completedInscriptions}
+              initialInscriptionId={decoderInscriptionId}
+              onCompleteInscription={handleCompleteInscription}
+            />
+          )}
 
-        {route === 'arcade' && (
-          <ArcadeMode
-            progressMap={state.progress}
-            arcadeStats={state.arcade}
-            onRecordResult={handleArcadeResult}
-          />
-        )}
+          {route === 'arcade' && (
+            <ArcadeMode
+              progressMap={state.progress}
+              arcadeStats={state.arcade}
+              onRecordResult={handleArcadeResult}
+            />
+          )}
 
-        {route === 'guide' && <FieldGuide />}
+          {route === 'guide' && <FieldGuide />}
+        </Suspense>
       </main>
 
       {/* Fixed Mobile Bottom Thumb-Zone Navigation Bar (< 768px) */}
@@ -538,6 +614,7 @@ export function App() {
               <button
                 key={item.id}
                 type="button"
+                onTouchStart={() => prefetchRouteChunk(item.id)}
                 onClick={() => {
                   if (item.id === 'study') {
                     if (dueCount > 0) startReviewSession();
