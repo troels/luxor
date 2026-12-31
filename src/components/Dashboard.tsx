@@ -275,7 +275,7 @@ export function Dashboard({
               Find by Signs
             </div>
             <div className="text-xs text-stone-600 dark:text-stone-400">
-              34 Kings & 40 Gods
+              Kings, Gods & Phrases
             </div>
           </div>
         </button>

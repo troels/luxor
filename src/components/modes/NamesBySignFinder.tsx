@@ -6,6 +6,7 @@ import {
   Crown,
   Filter,
   MapPin,
+  ScrollText,
   Search,
   Sparkles,
   X,
@@ -15,7 +16,10 @@ import {
   GLYPH_SIGN_MAP,
   LUXOR_PHARAOH_PAIRS,
 } from '../../data/curriculum';
-import { TIER5_GOD_CARDS } from '../../data/titlesAndGods';
+import {
+  TIER4_FORMULA_CARDS,
+  TIER5_GOD_CARDS,
+} from '../../data/titlesAndGods';
 import type {
   CurriculumCard,
   GlyphSign,
@@ -26,7 +30,7 @@ import type {
 import { QuadratRenderer } from '../hieroglyphs/QuadratRenderer';
 import { SignInspector } from '../hieroglyphs/SignInspector';
 
-type EntityFilter = 'all' | 'pharaohs' | 'gods';
+type EntityFilter = 'all' | 'pharaohs' | 'gods' | 'phrases';
 
 type PaletteCategory =
   | 'spotters'
@@ -41,7 +45,7 @@ type PaletteCategory =
 
 interface FinderEntry {
   id: string;
-  kind: 'pharaoh' | 'god';
+  kind: 'pharaoh' | 'god' | 'phrase';
   title: string;
   signIds: string[];
   signSet: Set<string>;
@@ -51,22 +55,36 @@ interface FinderEntry {
     prenomen?: CurriculumCard;
     nomen: CurriculumCard;
   };
-  god?: CurriculumCard;
+  card?: CurriculumCard;
 }
 
 const TOP_SPOTTER_SIGN_IDS: string[] = [
   'N5',   // Sun Ra
+  'S34',  // Ankh (life)
+  'X8',   // Give cone (di)
   'L1',   // Scarab Kheper
   'C10',  // Maat goddess
   'Y5',   // Senet board Men
   'M17',  // Reed i (Amun)
+  'M23',  // Sedge King
+  'L2',   // Bee
+  'V30',  // Basket Neb (lord / all)
+  'R8',   // God flag
+  'F35',  // Nefer
+  'R4',   // Hotep offering mat
+  'S43',  // Word staff (medu)
   'F31',  // 3 fox skins Mes (born of)
   'F12',  // Jackal staff User
   'U21',  // Adze Setep (chosen)
   'S38',  // Crook Heqa (ruler)
-  'V30',  // Basket Neb (lord)
-  'F35',  // Nefer
   'D28',  // Upraised Ka arms
+  'R11',  // Djed stability
+  'S40',  // Was dominion
+  'U28',  // Wedja prosperity
+  'F36',  // Sema unite
+  'Y3',   // Scribe palette
+  'N15',  // Duat underworld
+  'R14',  // West standard
   'G26',  // Thoth ibis
   'N11',  // Crescent moon Iah
   'E23',  // Lion L
@@ -76,15 +94,11 @@ const TOP_SPOTTER_SIGN_IDS: string[] = [
   'G5',   // Horus falcon
   'Q1',   // Stepped throne (Osiris/Isis)
   'D4',   // Eye
+  'I10',  // Cobra (dj / djet)
   'I12',  // Rearing cobra
   'G14',  // Mut vulture
-  'R4',   // Hotep offering mat
   'U7',   // Hoe Mery (beloved)
-  'S34',  // Ankh
-  'O28',  // Pillar Iunu
   'R19',  // Waset Luxor scepter
-  'R8',   // God flag
-  'Z2',   // 3 plural strokes
 ];
 
 const PALETTE_TABS: { id: PaletteCategory; label: string }[] = [
@@ -149,6 +163,7 @@ const FRIENDLY_SIGN_LABELS: Record<string, string> = {
   G25: 'Crest Ibis',
   N28: 'Sunrise',
   N16: 'Land',
+  N17: 'Land Bar',
   G39: 'Duck (son)',
   C7: 'Seth',
   F23: 'Foreleg',
@@ -157,6 +172,7 @@ const FRIENDLY_SIGN_LABELS: Record<string, string> = {
   A50: 'Noble',
   P8: 'Oar',
   M9: 'Lotus',
+  M12: '1,000 Lotus',
   D43: 'Flail Arm',
   U33: 'Pestle',
   R22: 'Min Sign',
@@ -171,6 +187,16 @@ const FRIENDLY_SIGN_LABELS: Record<string, string> = {
   N35A: '3 Waves',
   G36: 'Swallow',
   N1: 'Sky Vault',
+  N14: 'Star',
+  N15: 'Duat',
+  R14: 'West',
+  S43: 'Word Staff',
+  A30: 'Adore',
+  R11: 'Djed',
+  S40: 'Was Staff',
+  X8: 'Give (di)',
+  M23: 'Sedge King',
+  L2: 'Bee',
   W24: 'Nu Pot',
   O9: 'Nephthys',
   R24: 'Arrows',
@@ -180,6 +206,25 @@ const FRIENDLY_SIGN_LABELS: Record<string, string> = {
   I3: 'Crocodile',
   O10: 'Hathor',
   N27: 'Horizon',
+  U28: 'Prosper',
+  F40: 'Joy Spine',
+  F34: 'Heart',
+  Y3: 'Scribe',
+  U36: 'Priest Club',
+  D1: 'Head',
+  N41: 'Well (Wife)',
+  G16: 'Two Ladies',
+  G8: 'Gold Horus',
+  S12: 'Gold',
+  F36: 'Unite',
+  W22: 'Beer Jar',
+  E1: 'Bull',
+  H1: 'Fowl',
+  D54: 'Legs',
+  D40: 'Strong Arm',
+  W19: 'Like (mi)',
+  O1: 'House',
+  O49: 'City',
 };
 
 function shortSignTag(sign: GlyphSign): string {
@@ -198,11 +243,12 @@ export function NamesBySignFinder() {
   const [query, setQuery] = useState('');
   const [direction, setDirection] = useState<ReadingDirection>('ltr');
   const [inspectedEntryId, setInspectedEntryId] = useState<string | null>(null);
+  const [showAllUnfiltered, setShowAllUnfiltered] = useState(false);
 
   const isRtl = direction === 'rtl';
   const normalizedQuery = query.trim().toLowerCase();
 
-  // Build unified compendium of all Pharaohs/Queens + all Gods/Goddesses
+  // Build unified compendium of all Pharaohs/Queens + Gods/Goddesses + Phrases/Sayings
   const allEntries: FinderEntry[] = useMemo(() => {
     const entries: FinderEntry[] = [];
 
@@ -280,7 +326,39 @@ export function NamesBySignFinder() {
         signIds: uniqueSigns,
         signSet: new Set(uniqueSigns),
         searchHaystack,
-        god,
+        card: god,
+      });
+    }
+
+    for (const phrase of TIER4_FORMULA_CARDS) {
+      const uniqueSigns = Array.from(new Set(phrase.componentSignIds)).filter(
+        (id) => GLYPH_SIGN_MAP[id]
+      );
+      const signDepictions = uniqueSigns
+        .map((id) => GLYPH_SIGN_MAP[id]?.depiction ?? '')
+        .join(' ');
+
+      const searchHaystack = [
+        phrase.meaning,
+        phrase.subtitle ?? '',
+        phrase.pronounce,
+        phrase.transliteration,
+        phrase.literalBreakdown,
+        phrase.mnemonic,
+        ...(phrase.luxorLocations ?? []),
+        signDepictions,
+      ]
+        .join(' ')
+        .toLowerCase();
+
+      entries.push({
+        id: phrase.id,
+        kind: 'phrase',
+        title: phrase.meaning,
+        signIds: uniqueSigns,
+        signSet: new Set(uniqueSigns),
+        searchHaystack,
+        card: phrase,
       });
     }
 
@@ -295,12 +373,17 @@ export function NamesBySignFinder() {
     () => allEntries.filter((e) => e.kind === 'god').length,
     [allEntries]
   );
+  const phraseTotal = useMemo(
+    () => allEntries.filter((e) => e.kind === 'phrase').length,
+    [allEntries]
+  );
 
-  // Step 1: Entries filtered by Type (All / Pharaohs / Gods) + Text Search
+  // Step 1: Entries filtered by Type (All / Pharaohs / Gods / Phrases) + Text Search
   const baseFilteredEntries = useMemo(() => {
     return allEntries.filter((entry) => {
       if (entityFilter === 'pharaohs' && entry.kind !== 'pharaoh') return false;
       if (entityFilter === 'gods' && entry.kind !== 'god') return false;
+      if (entityFilter === 'phrases' && entry.kind !== 'phrase') return false;
       if (normalizedQuery && !entry.searchHaystack.includes(normalizedQuery)) {
         return false;
       }
@@ -352,7 +435,6 @@ export function NamesBySignFinder() {
       subset = TOP_SPOTTER_SIGN_IDS.map((id) => spotterMap.get(id)).filter(
         (s): s is GlyphSign => Boolean(s)
       );
-      // Also ensure any currently selected sign stays visible even in Top Spotters
       for (const selId of selectedSignIds) {
         const sign = spotterMap.get(selId);
         if (sign && !subset.some((s) => s.id === selId)) {
@@ -368,7 +450,6 @@ export function NamesBySignFinder() {
       subset = allUsedSigns.filter((s) => s.category === paletteCategory);
     }
 
-    // When >=1 sign is selected, bubble co-occurring signs ahead of 0-match signs
     if (selectedSignIds.length > 0) {
       return [...subset].sort((a, b) => {
         const aSel = selectedSignIds.includes(a.id) ? 1 : 0;
@@ -399,11 +480,11 @@ export function NamesBySignFinder() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h1 className="text-lg font-extrabold text-stone-900 sm:text-xl dark:text-white">
-              Pharaohs & Gods — Find by Signs
+              Pharaohs, Gods & Phrases — Find by Signs
             </h1>
             <p className="text-xs text-stone-600 dark:text-stone-400">
-              Tap 1–3 hieroglyphs you recognize on a statue or tomb wall to
-              pinpoint the exact ruler or deity.
+              Tap 1–3 hieroglyphs you spot on a statue, obelisk, or tomb wall to
+              identify the exact ruler, deity, or common Egyptian saying.
             </p>
           </div>
 
@@ -422,13 +503,13 @@ export function NamesBySignFinder() {
           </button>
         </div>
 
-        {/* Entity Type Segmented Filter + Search */}
-        <div className="mt-3 flex flex-col gap-2.5 sm:flex-row">
-          <div className="grid grid-cols-3 gap-1 rounded-xl bg-stone-200/80 p-1 sm:w-auto sm:shrink-0 dark:bg-stone-950">
+        {/* 4-Way Entity Type Filter + Search */}
+        <div className="mt-3 flex flex-col gap-2.5 lg:flex-row">
+          <div className="grid grid-cols-4 gap-1 rounded-xl bg-stone-200/80 p-1 lg:w-auto lg:shrink-0 dark:bg-stone-950">
             <button
               type="button"
               onClick={() => setEntityFilter('all')}
-              className={`min-h-9 rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+              className={`min-h-9 rounded-lg px-2 py-1 text-[11px] sm:text-xs font-bold transition ${
                 entityFilter === 'all'
                   ? 'bg-white text-stone-950 shadow-2xs dark:bg-stone-800 dark:text-white'
                   : 'text-stone-600 dark:text-stone-400'
@@ -439,24 +520,35 @@ export function NamesBySignFinder() {
             <button
               type="button"
               onClick={() => setEntityFilter('pharaohs')}
-              className={`min-h-9 rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+              className={`min-h-9 rounded-lg px-2 py-1 text-[11px] sm:text-xs font-bold transition ${
                 entityFilter === 'pharaohs'
                   ? 'bg-white text-stone-950 shadow-2xs dark:bg-stone-800 dark:text-white'
                   : 'text-stone-600 dark:text-stone-400'
               }`}
             >
-              Pharaohs ({pharaohTotal})
+              Kings ({pharaohTotal})
             </button>
             <button
               type="button"
               onClick={() => setEntityFilter('gods')}
-              className={`min-h-9 rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+              className={`min-h-9 rounded-lg px-2 py-1 text-[11px] sm:text-xs font-bold transition ${
                 entityFilter === 'gods'
                   ? 'bg-white text-stone-950 shadow-2xs dark:bg-stone-800 dark:text-white'
                   : 'text-stone-600 dark:text-stone-400'
               }`}
             >
               Gods ({godTotal})
+            </button>
+            <button
+              type="button"
+              onClick={() => setEntityFilter('phrases')}
+              className={`min-h-9 rounded-lg px-2 py-1 text-[11px] sm:text-xs font-bold transition ${
+                entityFilter === 'phrases'
+                  ? 'bg-white text-stone-950 shadow-2xs dark:bg-stone-800 dark:text-white'
+                  : 'text-stone-600 dark:text-stone-400'
+              }`}
+            >
+              Phrases ({phraseTotal})
             </button>
           </div>
 
@@ -467,7 +559,7 @@ export function NamesBySignFinder() {
               inputMode="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Filter by name, tomb/site (KV9, Karnak), or shape (moon, leopard)..."
+              placeholder="Search name, saying (given life, peace, words spoken), or tomb (KV9)..."
               className="min-h-11 w-full rounded-xl border border-stone-300 bg-white pr-9 pl-9 text-sm text-stone-900 placeholder:text-stone-400 focus:border-amber-600 focus:outline-none dark:border-stone-700 dark:bg-stone-950 dark:text-stone-100"
             />
             {query && (
@@ -530,7 +622,7 @@ export function NamesBySignFinder() {
               className="inline-flex min-h-9 items-center gap-1.5 text-xs font-extrabold text-stone-800 dark:text-stone-200"
             >
               <Filter className="h-3.5 w-3.5 text-amber-700 dark:text-amber-400" />
-              Tap Signs Inside the Cartouche or God Name
+              Tap Signs Inside the Name or Phrase
               {paletteOpen ? (
                 <ChevronUp className="h-4 w-4" />
               ) : (
@@ -623,29 +715,35 @@ export function NamesBySignFinder() {
         </div>
       </section>
 
-      {/* Matching Pharaohs, Queens & Deities Results */}
+      {/* Matching Pharaohs, Queens, Deities & Phrases Results */}
       {matchingEntries.length === 0 ? (
         <div className="rounded-2xl border border-stone-300/80 bg-white/90 p-8 text-center dark:border-stone-800 dark:bg-stone-900">
           <p className="text-sm font-bold text-stone-800 dark:text-stone-200">
-            No Pharaoh or Deity contains all of those signs together.
+            No Pharaoh, Deity, or Phrase contains all of those signs together.
           </p>
           <p className="mt-1 text-xs text-stone-600 dark:text-stone-400">
-            Try removing one sign from your filter or clearing the search box.
+            Try removing one sign from your filter or switching category tabs above.
           </p>
           <button
             type="button"
             onClick={() => {
               setSelectedSignIds([]);
               setQuery('');
+              setEntityFilter('all');
             }}
             className="mt-4 min-h-11 rounded-xl bg-amber-600 px-4 py-2 text-xs font-bold text-white hover:bg-amber-700"
           >
-            Reset Sign Filter
+            Reset Filters
           </button>
         </div>
       ) : (
         <div className="space-y-3">
-          {matchingEntries.map((entry) => {
+          {(selectedSignIds.length > 0 ||
+          normalizedQuery.length > 0 ||
+          showAllUnfiltered
+            ? matchingEntries
+            : matchingEntries.slice(0, 24)
+          ).map((entry) => {
             const inspected = inspectedEntryId === entry.id;
 
             if (entry.kind === 'pharaoh' && entry.pharaoh) {
@@ -748,7 +846,6 @@ export function NamesBySignFinder() {
                     <span>{pair.luxorSites.join(' · ')}</span>
                   </div>
 
-                  {/* Constituent Sign Filter Chips */}
                   <ConstituentSignStrip
                     signIds={entry.signIds}
                     selectedSignIds={selectedSignIds}
@@ -778,9 +875,10 @@ export function NamesBySignFinder() {
               );
             }
 
-            // DEITY ENTRY
-            const god = entry.god;
-            if (!god) return null;
+            // DEITY OR PHRASE / SAYING ENTRY
+            const card = entry.card;
+            if (!card) return null;
+            const isPhrase = entry.kind === 'phrase';
 
             return (
               <article
@@ -788,9 +886,9 @@ export function NamesBySignFinder() {
                 className="rounded-2xl border border-stone-300/90 bg-white/95 p-4 shadow-2xs dark:border-stone-800 dark:bg-stone-900/95"
               >
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                  <div className="flex min-h-20 min-w-32 shrink-0 items-center justify-center rounded-xl border border-sky-900/15 bg-[#f7f0df] p-3 dark:border-sky-400/15 dark:bg-stone-950">
+                  <div className="flex min-h-20 min-w-36 shrink-0 items-center justify-center rounded-xl border border-amber-900/15 bg-[#f7f0df] p-3 dark:border-amber-200/10 dark:bg-stone-950">
                     <QuadratRenderer
-                      node={god.layout}
+                      node={card.layout}
                       direction={direction}
                       size="md"
                     />
@@ -799,16 +897,28 @@ export function NamesBySignFinder() {
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <span className="inline-flex items-center gap-1 rounded-md bg-sky-900/10 px-2 py-0.5 text-[11px] font-bold text-sky-900 uppercase dark:bg-sky-400/15 dark:text-sky-300">
-                          <Sparkles className="h-3 w-3" />
-                          Deity
-                        </span>
+                        {isPhrase ? (
+                          <span className="inline-flex items-center gap-1 rounded-md bg-emerald-900/10 px-2 py-0.5 text-[11px] font-bold text-emerald-900 uppercase dark:bg-emerald-400/15 dark:text-emerald-300">
+                            <ScrollText className="h-3 w-3" />
+                            Phrase & Saying
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 rounded-md bg-sky-900/10 px-2 py-0.5 text-[11px] font-bold text-sky-900 uppercase dark:bg-sky-400/15 dark:text-sky-300">
+                            <Sparkles className="h-3 w-3" />
+                            Deity
+                          </span>
+                        )}
                         <h2 className="mt-0.5 text-base font-extrabold text-stone-900 dark:text-white">
-                          {god.meaning}
+                          {card.meaning}
                         </h2>
                         <div className="font-mono text-xs font-bold text-amber-800 dark:text-amber-300">
-                          “{god.pronounce}” ({god.transliteration})
+                          “{card.pronounce}” ({card.transliteration})
                         </div>
+                        {card.subtitle && (
+                          <div className="mt-0.5 text-xs text-stone-500 dark:text-stone-400">
+                            {card.subtitle}
+                          </div>
+                        )}
                       </div>
 
                       <button
@@ -823,13 +933,13 @@ export function NamesBySignFinder() {
                     </div>
 
                     <p className="mt-1.5 text-xs text-stone-700 dark:text-stone-300">
-                      {god.mnemonic}
+                      {card.mnemonic}
                     </p>
 
-                    {god.luxorLocations && god.luxorLocations.length > 0 && (
+                    {card.luxorLocations && card.luxorLocations.length > 0 && (
                       <div className="mt-1.5 flex items-start gap-1 text-xs text-stone-600 dark:text-stone-400">
                         <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700 dark:text-amber-400" />
-                        <span>{god.luxorLocations.join(' · ')}</span>
+                        <span>{card.luxorLocations.join(' · ')}</span>
                       </div>
                     )}
                   </div>
@@ -845,7 +955,7 @@ export function NamesBySignFinder() {
                 {inspected && (
                   <div className="mt-3 space-y-2 border-t border-stone-200 pt-3 dark:border-stone-800">
                     <p className="text-xs text-stone-700 dark:text-stone-300">
-                      <strong>Sign Breakdown:</strong> {god.literalBreakdown}
+                      <strong>Sign Breakdown:</strong> {card.literalBreakdown}
                     </p>
                     <SignInspector
                       signIds={entry.signIds}
@@ -856,6 +966,19 @@ export function NamesBySignFinder() {
               </article>
             );
           })}
+
+          {selectedSignIds.length === 0 &&
+            normalizedQuery.length === 0 &&
+            !showAllUnfiltered &&
+            matchingEntries.length > 24 && (
+              <button
+                type="button"
+                onClick={() => setShowAllUnfiltered(true)}
+                className="min-h-12 w-full rounded-2xl border border-amber-700/35 bg-amber-50/90 px-4 py-3 text-xs font-extrabold text-amber-950 hover:bg-amber-100 dark:border-amber-400/30 dark:bg-stone-900 dark:text-amber-300"
+              >
+                Show All {matchingEntries.length} Entries
+              </button>
+            )}
         </div>
       )}
     </div>

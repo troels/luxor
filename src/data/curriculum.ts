@@ -34,10 +34,10 @@ export const TIER_METADATA: TierMetadata[] = [
   },
   {
     tier: 4,
-    title: 'Royal Titles & Tomb Formulae',
-    shortTitle: 'Titles & Formulae',
-    description: '24 recurring temple & Valley of the Kings phrases ("Words spoken by...", "The Osiris-King", "Amduat", "Given life like Ra").',
-    luxorPayoff: 'Understand everything carved above tomb gods and around a pharaoh\'s cartouche.',
+    title: 'Royal Titles, Phrases & Sayings',
+    shortTitle: 'Phrases & Sayings',
+    description: '42 recurring temple & tomb sayings ("Life, Prosperity, Health!", "Words spoken by...", "May his name endure forever!", "Coming Forth by Day").',
+    luxorPayoff: 'Decode blessings, greetings, offering menus, and divine speeches all around the royal cartouches.',
   },
   {
     tier: 5,

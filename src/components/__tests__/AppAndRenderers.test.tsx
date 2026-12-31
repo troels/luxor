@@ -148,7 +148,7 @@ describe('QuadratRenderer, Cartouche Epigraphy & Mobile App Shell', () => {
     ).toBeInTheDocument();
   });
 
-  it('filters the 34 Pharaohs & 40 Gods in the Names tab by tapping the signs they contain', () => {
+  it('filters Pharaohs, Gods, and Phrases in the Names tab by tapping the signs they contain', () => {
     render(<App />);
 
     const namesTabButtons = screen.getAllByRole('button', { name: /^Names$/i });
@@ -156,10 +156,11 @@ describe('QuadratRenderer, Cartouche Epigraphy & Mobile App Shell', () => {
 
     expect(
       screen.getByRole('heading', {
-        name: /Pharaohs & Gods — Find by Signs/i,
+        name: /Pharaohs, Gods & Phrases — Find by Signs/i,
       })
     ).toBeInTheDocument();
-    expect(screen.getByText(/All \(74\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/All \(116\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Phrases \(42\)/i)).toBeInTheDocument();
 
     // Tap Crescent Moon (N11) + Three Fox Skins (F31) -> narrows to Ahmose I & Queen Ahmose-Nefertari
     fireEvent.click(
@@ -175,6 +176,20 @@ describe('QuadratRenderer, Cartouche Epigraphy & Mobile App Shell', () => {
     ).toBeInTheDocument();
     expect(
       screen.getByRole('heading', { name: /Queen Ahmose-Nefertari/i })
+    ).toBeInTheDocument();
+
+    // Clear and filter Phrases by Ankh (S34) + Prosperity fire-drill (U28) -> "Life, Prosperity, Health!"
+    fireEvent.click(screen.getByRole('button', { name: /Clear All/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Phrases \(42\)/i }));
+    fireEvent.click(
+      screen.getByRole('button', { name: /Filter by sign S34/i })
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: /Filter by sign U28/i })
+    );
+
+    expect(
+      screen.getByRole('heading', { name: /Life, Prosperity, Health!/i })
     ).toBeInTheDocument();
   });
 });
