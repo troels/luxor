@@ -188,6 +188,32 @@ export const TIER6_CARTOUCHE_CARDS: CurriculumCard[] = [
       'Ibis + Birth-tails ("Thoth-mose") + Nefer-Scarab = THUTMOSE III!',
     luxorLocations: ['Karnak Central Sanctuary & Akhmenu', 'Deir el-Bahari'],
   }),
+  makeCartoucheCard({
+    id: 'cartouche-thutmose3-irenre',
+    layout: cartouche(
+      'prenomen',
+      g('N5'),
+      v(g('Y5'), g('N35')),
+      g('L1'),
+      v(g('D4'), g('N35')),
+      g('N5')
+    ),
+    transliteration: 'mn-ḫpr-rꜥ jr-n-rꜥ',
+    pronounce: 'Menkheperre Ir-en-Re',
+    meaning: 'Thutmose III (Extended 7-Sign Cartouche — "Made by Ra")',
+    subtitle: '"Lasting is the Manifestation of Ra, Made by Ra"',
+    literalBreakdown:
+      '7 signs with the Scarab dead center (#4 of 7): Sun Ra (𓇳) + Senet Board & Wave Men (𓏠/𓈖 "lasting") + Central Scarab Kheper (𓆣 "manifestation") + Eye Ir (𓁹 "made") + Wave en (𓈖 "by") + Sun Ra (𓇳).',
+    mnemonic:
+      'Count the 7 signs with the SCARAB (𓆣) right in the middle (#4 of 7): Sun + Board/Wave + SCARAB + Eye/Wave + Sun = MEN-KHEPER-RE IR-EN-RE ("Lasting is the Manifestation of Ra, Made by Ra")!',
+    luxorLocations: [
+      'Karnak 7th & 8th Pylon Obelisk Inscriptions',
+      'Karnak Central Bark Chambers & 6th Pylon',
+      'Deir el-Bahari Shrines',
+    ],
+    spotterTip:
+      'Whenever royal sculptors needed Thutmose III\'s compact 3-sign Menkheperre (𓇳𓏠𓆣) to fill a tall monumental cartouche, they added Ir-en-Re (𓁹𓈖𓇳 "Made by Ra"), placing the Scarab right in the exact center of 7 glyphs!',
+  }),
 
   // 5. TUTANKHAMUN
   makeCartoucheCard({
@@ -1236,6 +1262,17 @@ export const LUXOR_PHARAOH_PAIRS: PharaohPair[] = [
     luxorSites: ['Karnak Festival Hall (Akhmenu) & 6th/7th Pylons', 'Luxor Museum'],
     quickSpotterClue:
       '3-sign Throne Cartouche: Sun (𓇳) + Senet Board (𓏠) + Scarab (𓆣) = Men-kheper-Re. Birth Cartouche starts with the Curved-Beak Ibis of Thoth (𓅝).',
+  },
+  {
+    id: 'thutmose-3-irenre',
+    rulerName: 'Thutmose III (7-Sign Ir-en-Re Cartouche)',
+    role: 'Extended Throne Cartouche',
+    dynasty: '18th Dynasty',
+    reign: '1479–1425 BCE',
+    nomenCardId: 'cartouche-thutmose3-irenre',
+    luxorSites: ['Karnak Obelisks & 6th/7th Pylon Columns', 'Deir el-Bahari'],
+    quickSpotterClue:
+      '7 symmetrical signs with the Scarab (𓆣) at #4 right in the middle: Sun (𓇳) + Board/Wave (𓏠𓈖) + SCARAB (𓆣) + Eye/Wave (𓁹𓈖) + Sun (𓇳) = "Menkheperre, Made by Ra"!',
   },
   {
     id: 'tutankhamun',

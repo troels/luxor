@@ -1,5 +1,5 @@
 import type { CurriculumCard } from '../types/hieroglyph';
-import { extractSignIds, g, h, v } from './layoutHelpers';
+import { cartouche, extractSignIds, g, h, v } from './layoutHelpers';
 
 function makeCard(
   card: Omit<CurriculumCard, 'componentSignIds'> & { componentSignIds?: string[] }
@@ -533,6 +533,56 @@ export const TIER4_FORMULA_CARDS: CurriculumCard[] = [
     literalBreakdown: 'Mouth + Wave (𓂋𓈖 rn = "name") + Viper f (𓆑 "his") + Senet Board + Wave (𓏠𓈖 mn = "endure/remain") + Cobra-t-land (𓆓𓏏𓇿 ḏt = "forever").',
     mnemonic: 'To ancient Egyptians, "to speak the name of the dead is to make them live again"—so statues pray rn.f mn djet ("May his name remain forever!")!',
     luxorLocations: ['Karnak Cachette statues in Luxor Museum', 'Tombs of the Nobles'],
+  }),
+  makeCard({
+    id: 'formula-seven-sacred-symbols-cartouche',
+    tier: 4,
+    kind: 'formula',
+    layout: cartouche(
+      'prenomen',
+      g('N5'),
+      v(g('S34'), g('D10')),
+      g('L1'),
+      v(g('R11'), g('V39')),
+      g('M9')
+    ),
+    transliteration: 'rꜥ · ꜥnḫ · wḏꜣt · ḫpr · ḏd · tjt · zšn',
+    pronounce: 'Ra · Ankh · Wedjat · Kheper · Djed · Tyet · Seshen',
+    meaning: 'The "Seven Sacred Symbols" Good-Luck Talisman Cartouche',
+    subtitle: '7 protective Egyptian amulets with the Scarab in the middle (modern/bazaar talisman & pendant reverse)',
+    literalBreakdown:
+      '7 iconic amulets enclosed inside the eternal cartouche shield, with the Scarab at #4 in the exact center: 1. Sun Disk Ra (𓇳 divine light & vitality) + 2. Ankh (𓋹 eternal life) + 3. Wedjat Eye of Horus (𓂀 healing & protection from evil) + 4. Central Scarab Khepri (𓆣 good fortune, rebirth & daily transformation) + 5. Djed Pillar (𓊽 stability & strength) + 6. Tyet Knot of Isis (𓎬 protective magic; sometimes Was Scepter 𓌀 power) + 7. Lotus Blossom (𓆸 purity & renewal; sometimes Nefer 𓄤 or Falcon 𓅃).',
+    mnemonic:
+      'Rather than spelling one pharaoh\'s phonetic name, Luxor jewelers & bazaar artisans combine Egypt\'s 7 supreme protective amulets—centering the SCARAB (𓆣) flanked by Sun, Ankh, Eye of Horus, Djed, Isis Knot & Lotus—into an all-in-one talisman of life, healing, rebirth, and good fortune!',
+    luxorLocations: [
+      'Luxor Silver & Gold Cartouche Workshops & Bazaars (standalone or stamped on the reverse of personalized pendants)',
+      'Inspired by Karnak\'s Giant Sacred-Lake Scarab & KV62 Royal Amulets',
+    ],
+  }),
+  makeCard({
+    id: 'formula-osiris-king-funerary-cartouche',
+    tier: 4,
+    kind: 'formula',
+    layout: cartouche(
+      'prenomen',
+      v(g('Q1'), g('D4')),
+      g('N5'),
+      g('L1'),
+      v(g('Z2'), g('V30')),
+      g('H6')
+    ),
+    transliteration: 'wsjr nb-ḫprw-rꜥ mꜣꜥ-ḫrw',
+    pronounce: 'Wesir Nebkheperure Maa-kheru',
+    meaning: '"The Osiris, King Nebkheperure (Tutankhamun), True of Voice" (7-Sign Tomb Cartouche)',
+    subtitle: 'Funerary Osiris-King cartouche with Throne, Eye, Sun & central Scarab',
+    literalBreakdown:
+      '7 funerary glyphs with the Scarab at #4 in the middle: 1. Stepped Throne + 2. Eye (𓊨𓁹 Wsjr = "The Osiris", deceased immortal king) + 3. Sun Ra (𓇳) + 4. Central Scarab Kheper (𓆣) + 5. Three Plural Strokes (𓏥) + 6. Basket Neb (𓎟 = Nebkheperure) + 7. Feather of Maat (𓆄 mꜣꜥ-ḫrw = "justified / true of voice").',
+    mnemonic:
+      'In royal tombs, a deceased pharaoh merges with Osiris! Spot Throne + Eye (𓊨𓁹 Osiris) + Sun + central SCARAB (𓆣) + Strokes/Basket + Maat Feather = "The Osiris Tutankhamun, Justified in Eternity"!',
+    luxorLocations: [
+      'Valley of the Kings Tomb KV62 (Tutankhamun golden shrines, coffins & shabtis)',
+      'Royal Sarcophagi across the Valley of the Kings',
+    ],
   }),
 ];
 

@@ -63,6 +63,8 @@ const TOP_SPOTTER_SIGN_IDS: string[] = [
   'S34',  // Ankh (life)
   'X8',   // Give cone (di)
   'L1',   // Scarab Kheper
+  'D10',  // Wedjat Eye of Horus
+  'D4',   // Eye (ir / Osiris)
   'C10',  // Maat goddess
   'Y5',   // Senet board Men
   'M17',  // Reed i (Amun)
@@ -93,7 +95,8 @@ const TOP_SPOTTER_SIGN_IDS: string[] = [
   'O29',  // Great column Aa
   'G5',   // Horus falcon
   'Q1',   // Stepped throne (Osiris/Isis)
-  'D4',   // Eye
+  'V39',  // Tyet Knot of Isis
+  'M9',   // Lotus blossom
   'I10',  // Cobra (dj / djet)
   'I12',  // Rearing cobra
   'G14',  // Mut vulture
@@ -134,7 +137,9 @@ const FRIENDLY_SIGN_LABELS: Record<string, string> = {
   O29: 'Column',
   G5: 'Falcon',
   Q1: 'Throne',
-  D4: 'Eye',
+  D4: 'Eye (ir)',
+  D10: 'Wedjat Eye',
+  V39: 'Isis Knot',
   I12: 'Cobra',
   G14: 'Vulture',
   R4: 'Hotep Mat',

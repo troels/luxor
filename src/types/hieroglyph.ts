@@ -60,7 +60,11 @@ export interface CurriculumCard {
 export interface PharaohPair {
   id: string;
   rulerName: string;
-  role?: 'Pharaoh' | 'Female Pharaoh' | 'Great Royal Wife';
+  role?:
+    | 'Pharaoh'
+    | 'Female Pharaoh'
+    | 'Great Royal Wife'
+    | 'Extended Throne Cartouche';
   dynasty: string;
   reign: string;
   prenomenCardId?: string;    // Throne Name (nsw-bjtj); omitted for consorts with a single cartouche
