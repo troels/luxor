@@ -462,6 +462,121 @@ export const TIER6_CARTOUCHE_CARDS: CurriculumCard[] = [
     spotterTip:
       'Whenever a cartouche starts with Vulture + Crouching Lion (𓄿𓃭 = A-L) or Stool + Loaf + Lion (𓊪𓏏𓃭 = P-T-O-L for Ptolemy at Karnak\'s Khonsu Gate!), it is a Macedonian/Greek ruler!',
   }),
+
+  // 12. RAMESSES VI (KV9 — Valley of the Kings Masterpiece Ceiling!)
+  makeCartoucheCard({
+    id: 'cartouche-ramesses6-prenomen',
+    layout: cartouche(
+      'prenomen',
+      g('N5'),
+      h(g('C10'), g('V30')),
+      h(g('M17'), v(g('Y5'), g('N35')), g('U7'))
+    ),
+    transliteration: 'nb-mꜣꜥt-rꜥ mrj-jmn',
+    pronounce: 'Nebmaatre Meryamun',
+    meaning: 'Ramesses VI (Throne Name — Tomb KV9)',
+    subtitle: '"Ra is Lord of Truth, Beloved of Amun"',
+    literalBreakdown:
+      'Sun Ra (𓇳) + Goddess Maat (𓁦) + Basket Neb (𓎟) + Amun (𓇋𓏠𓈖) + Hoe Mery (𓌻 "beloved").',
+    mnemonic:
+      'Takes Amenhotep III\'s Nebmaatre and adds MERY-AMUN at the bottom = RAMESSES VI, owner of KV9\'s dazzling golden Sky-Goddess Nut ceiling in the Valley of the Kings!',
+    luxorLocations: [
+      'Valley of the Kings Tomb KV9 (Ramesses V & VI — central Valley)',
+    ],
+    spotterTip:
+      'In KV9, look closely at the plaster: Ramesses VI carved Nebmaatre Meryamun right over his nephew Ramesses V\'s Usermaatre Sekheperenre!',
+  }),
+  makeCartoucheCard({
+    id: 'cartouche-ramesses6-nomen',
+    layout: cartouche(
+      'nomen',
+      h(g('N5'), g('F31'), g('S29'), g('M23')),
+      h(g('M17'), v(g('Y5'), g('N35')), g('D2'), g('F23'), g('I9')),
+      h(g('R8'), g('S38'), g('O28'))
+    ),
+    transliteration: 'rꜥ-ms-sw jmn-ḥr-ḫpš.f nṯr-ḥqꜣ-jwnw',
+    pronounce: 'Ramesses Amun-her-khepeshef Netjer-heqa-Iunu',
+    meaning: 'Ramesses VI (Birth Name — Tomb KV9)',
+    subtitle: '"Ra Bore Him, Amun is Upon His Strong Arm, Divine Ruler of Heliopolis"',
+    literalBreakdown:
+      'Ramesses (𓇳𓄟𓋴𓇓) + Amun + Face her + Foreleg khepesh + Viper f (𓇋𓏠𓈖𓁷𓄗𓆑 "Amun is upon his strong sword-arm") + Flag-Crook-Pillar (𓊹𓋾𓉺 "God, Ruler of Heliopolis").',
+    mnemonic:
+      'Spot the Ox-Foreleg Sword-Arm (𓄗 khepesh) + God-Crook-Pillar inside a giant painted Ramesses cartouche = RAMESSES VI (KV9)!',
+    luxorLocations: ['Valley of the Kings Tomb KV9 corridors & burial hall'],
+  }),
+
+  // 13. RAMESSES IV (KV2 — First Grand Open Tomb at Valley Entrance!)
+  makeCartoucheCard({
+    id: 'cartouche-ramesses4-prenomen',
+    layout: cartouche(
+      'prenomen',
+      g('N5'),
+      h(g('S38'), g('C10')),
+      h(g('U21'), g('N35'), g('M17'), v(g('Y5'), g('N35')))
+    ),
+    transliteration: 'ḥqꜣ-mꜣꜥt-rꜥ stp-n-jmn',
+    pronounce: 'Heqamaatre Setepenamun',
+    meaning: 'Ramesses IV (Throne Name — Tomb KV2)',
+    subtitle: '"Ruler of Truth is Ra, Chosen of Amun"',
+    literalBreakdown:
+      'Sun Ra (𓇳) + Shepherd\'s Crook Heqa (𓋾 "Ruler") + Maat (𓁦) + Adze Setep + Wave en + Amun (𓍉𓈖𓇋𓏠𓈖 "Chosen of Amun").',
+    mnemonic:
+      'Spot the SHEPHERD\'S CROOK (𓋾 Heqa) + Maat right beneath the Sun Disk ("Heqa-maat-Re") = RAMESSES IV, whose wide open tomb KV2 greets you first at the Valley of the Kings entrance!',
+    luxorLocations: [
+      'Valley of the Kings Tomb KV2 (near main gate)',
+      'Karnak Temple of Khonsu',
+    ],
+  }),
+  makeCartoucheCard({
+    id: 'cartouche-ramesses4-nomen',
+    layout: cartouche(
+      'nomen',
+      h(g('M17'), v(g('Y5'), g('N35')), g('N5')),
+      h(g('U7'), g('F31'), g('S29'), g('M23')),
+      h(g('S38'), g('C10'))
+    ),
+    transliteration: 'rꜥ-ms-sw mrj-jmn ḥqꜣ-mꜣꜥt',
+    pronounce: 'Ramesses Meryamun Heqamaat',
+    meaning: 'Ramesses IV (Birth Name — Tomb KV2)',
+    subtitle: '"Ra Bore Him, Beloved of Amun, Ruler of Truth"',
+    literalBreakdown:
+      'Amun & Ra honored at top + Hoe Mery + Birth-tails Mes-s-sw ("Ramesses Meryamun") + Crook & Maat (𓋾𓁦 "Ruler of Truth").',
+    mnemonic:
+      'Ramesses Meryamun + Crook & Maat (𓋾𓁦 Heqa-Maat) at the base = RAMESSES IV (KV2)!',
+    luxorLocations: ['Valley of the Kings Tomb KV2 walls & giant rose-granite sarcophagus'],
+  }),
+
+  // 14. RAMESSES I (KV16 — Founder of the 19th Dynasty!)
+  makeCartoucheCard({
+    id: 'cartouche-ramesses1-prenomen',
+    layout: cartouche('prenomen', g('N5'), g('Y5'), g('F9')),
+    transliteration: 'mn-pḥtj-rꜥ',
+    pronounce: 'Menpehtyre',
+    meaning: 'Ramesses I (Throne Name — Tomb KV16)',
+    subtitle: '"Established is the Strength of Ra"',
+    literalBreakdown:
+      'Sun Ra (𓇳) + Senet Game Board Men (𓏠 "established") + Fierce Leopard Head Pehty (𓄇 "strength/might").',
+    mnemonic:
+      '3 crisp signs: Sun + Game-Board + LEOPARD HEAD (𓄇) = MEN-PEHTY-RE (Ramesses I, grandfather of Ramesses II, in his vivid blue-grey KV16 burial chamber)!',
+    luxorLocations: [
+      'Valley of the Kings Tomb KV16 (beside Seti I KV17)',
+      'Karnak Hypostyle Hall 2nd Pylon vestibule',
+      'Qurna Temple of Seti I',
+    ],
+  }),
+  makeCartoucheCard({
+    id: 'cartouche-ramesses1-nomen',
+    layout: cartouche('nomen', g('N5'), g('F31'), h(g('S29'), g('S29'))),
+    transliteration: 'rꜥ-ms-sw',
+    pronounce: 'Ramessu (Ramesses I)',
+    meaning: 'Ramesses I (Birth Name — Tomb KV16)',
+    subtitle: '"Ra is the One Who Bore Him"',
+    literalBreakdown:
+      'Sun Ra (𓇳) + Three Fox-skins Mes (𓄟 "born") + Two Folded Cloths s-s (𓋴𓋴).',
+    mnemonic:
+      'No extra epithets needed! When you see a clean, unadorned 4-sign cartouche of Sun + Birth-tails + Two S-cloths (𓇳𓄟𓋴𓋴), that is the original RAMESSES I!',
+    luxorLocations: ['Valley of the Kings Tomb KV16 (painted walls around red granite sarcophagus)'],
+  }),
 ];
 
 export const LUXOR_PHARAOH_PAIRS: PharaohPair[] = [
@@ -585,5 +700,38 @@ export const LUXOR_PHARAOH_PAIRS: PharaohPair[] = [
     luxorSites: ['Alexander\'s Granite Bark Shrine inside Luxor Temple'],
     quickSpotterClue:
       'Birth Cartouche begins with Vulture (A) + Crouching Lion (L) + Basket (K) + Cloth (S) — spelling A-L-K-S-I-N-D-R-S phonetically!',
+  },
+  {
+    id: 'ramesses-6',
+    rulerName: 'Ramesses VI (Tomb KV9)',
+    dynasty: '20th Dynasty',
+    reign: '1145–1137 BCE',
+    prenomenCardId: 'cartouche-ramesses6-prenomen',
+    nomenCardId: 'cartouche-ramesses6-nomen',
+    luxorSites: ['Valley of the Kings KV9 (Astronomical Ceiling of Nut)'],
+    quickSpotterClue:
+      'Throne Cartouche combines Neb-maat-Re (Sun + Maat + Basket) with Mery-Amun. Birth Cartouche includes the Ox-Foreleg Sword-Arm (𓄗 khepesh) + God-Crook-Pillar.',
+  },
+  {
+    id: 'ramesses-4',
+    rulerName: 'Ramesses IV (Tomb KV2)',
+    dynasty: '20th Dynasty',
+    reign: '1155–1149 BCE',
+    prenomenCardId: 'cartouche-ramesses4-prenomen',
+    nomenCardId: 'cartouche-ramesses4-nomen',
+    luxorSites: ['Valley of the Kings KV2 (First Tomb by Main Entrance)', 'Karnak Khonsu Temple'],
+    quickSpotterClue:
+      'Spot the Shepherd\'s Crook (𓋾 Heqa) + Maat right under the Sun Disk ("Heqa-maat-Re, Chosen of Amun")!',
+  },
+  {
+    id: 'ramesses-1',
+    rulerName: 'Ramesses I (Tomb KV16)',
+    dynasty: '19th Dynasty',
+    reign: '1292–1290 BCE',
+    prenomenCardId: 'cartouche-ramesses1-prenomen',
+    nomenCardId: 'cartouche-ramesses1-nomen',
+    luxorSites: ['Valley of the Kings KV16', 'Karnak 2nd Pylon', 'Qurna Seti I Temple'],
+    quickSpotterClue:
+      '3-sign Throne Cartouche ends with a Leopard Head (𓄇): Sun + Senet Board + Leopard Head = Men-pehty-Re. Birth Cartouche is a pure 4-sign Ra-mes-s-s!',
   },
 ];

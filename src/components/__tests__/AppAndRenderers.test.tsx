@@ -122,29 +122,29 @@ describe('QuadratRenderer, Cartouche Epigraphy & Mobile App Shell', () => {
   it('opens dedicated Unit Overview pages showing every item in Units 1 through 7', () => {
     render(<App />);
 
-    // Open Unit 6 (Pharaoh Cartouches) even while locked to inspect all 22 cartouches
+    // Open Unit 6 (Pharaoh Cartouches) even while locked to inspect all 28 cartouches
     fireEvent.click(
       screen.getByRole('button', {
-        name: /View Unit 6: Luxor Pharaoh Cartouches/i,
+        name: /View Unit 6:/i,
       })
     );
 
     expect(
-      screen.getByText(/Unit 6 of 7 · 22 Items/i)
+      screen.getByText(/Unit 6 of 7 · 28 Items/i)
     ).toBeInTheDocument();
     expect(
       screen.getByRole('heading', { name: /Ramesses II \(Throne Name\)/i })
     ).toBeInTheDocument();
     expect(
       screen.getByRole('heading', {
-        name: /Alexander the Great \(Birth Name/i,
+        name: /Ramesses VI \(Throne Name/i,
       })
     ).toBeInTheDocument();
 
     // Switch to Unit 7 from the unit switcher pills
     fireEvent.click(screen.getByRole('button', { name: /Unit 7: Statues/i }));
     expect(
-      screen.getByText(/Unit 7 of 7 · 8 Full Monument Inscriptions/i)
+      screen.getByText(/Unit 7 of 7 · 12 Full Monument Inscriptions/i)
     ).toBeInTheDocument();
   });
 });

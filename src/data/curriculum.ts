@@ -20,10 +20,10 @@ export const TIER_METADATA: TierMetadata[] = [
   },
   {
     tier: 2,
-    title: 'Core Monument Signs',
+    title: 'Core Monument & Tomb Signs',
     shortTitle: 'Core Signs',
-    description: '28 high-frequency biliterals, triliterals & determinatives (ankh, nefer, maat, kheper, waset...).',
-    luxorPayoff: 'Recognize the building blocks inside almost every royal cartouche and statue relief.',
+    description: '43 high-frequency temple & Valley of the Kings signs (ankh, nefer, maat, duat, wedjat, solar barque...).',
+    luxorPayoff: 'Recognize the building blocks inside royal cartouches, temple walls, and underground burial chambers.',
   },
   {
     tier: 3,
@@ -34,24 +34,24 @@ export const TIER_METADATA: TierMetadata[] = [
   },
   {
     tier: 4,
-    title: 'Royal Titles & Statue Formulae',
-    shortTitle: 'Titles & Blessings',
-    description: '18 recurring phrases that frame cartouches ("King of Upper & Lower Egypt", "Son of Ra", "Given life like Ra forever").',
-    luxorPayoff: 'Understand everything carved right before and right after a pharaoh\'s name on a statue.',
+    title: 'Royal Titles & Tomb Formulae',
+    shortTitle: 'Titles & Formulae',
+    description: '24 recurring temple & Valley of the Kings phrases ("Words spoken by...", "The Osiris-King", "Amduat", "Given life like Ra").',
+    luxorPayoff: 'Understand everything carved above tomb gods and around a pharaoh\'s cartouche.',
   },
   {
     tier: 5,
-    title: 'Gods of Luxor & Egypt',
+    title: 'Gods of Luxor & the Underworld',
     shortTitle: 'Gods',
-    description: '15 deities led by the Theban Triad (Amun-Ra, Mut, Khonsu) plus Osiris, Isis, Ptah, Hathor, Thoth & Sobek.',
-    luxorPayoff: 'Identify which deity a temple shrine honors and read "Beloved of [God]" epithets.',
+    description: '21 deities from Karnak\'s Theban Triad to Valley of the Kings guardians (Osiris, Anubis, Nut, Khepri, Meretseger, Night-Sun Ra).',
+    luxorPayoff: 'Identify every deity on temple walls, tomb corridors, sarcophagi, and starry ceilings.',
   },
   {
     tier: 6,
-    title: 'Luxor Pharaoh Cartouches',
+    title: 'Luxor & Valley of the Kings Cartouches',
     shortTitle: 'Pharaohs',
-    description: '22 Throne & Birth cartouches for 11 rulers across Luxor Temple, Karnak, Medinet Habu, Deir el-Bahari & Valley of the Kings.',
-    luxorPayoff: 'Walk up to a colossus or obelisk and name the exact pharaoh who built—or usurped—it.',
+    description: '28 Throne & Birth cartouches for 14 rulers across Karnak, Luxor Temple, Medinet Habu & open KV tombs (KV2, KV8, KV9, KV11, KV16, KV17, KV34, KV57, KV62).',
+    luxorPayoff: 'Walk into any temple or royal tomb in Luxor and read the exact pharaoh\'s name on the wall.',
   },
 ];
 
