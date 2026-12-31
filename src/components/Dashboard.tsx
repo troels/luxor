@@ -6,6 +6,7 @@ import {
   Eye,
   Flame,
   Gamepad2,
+  Landmark,
   Layers,
   Lock,
   Sparkles,
@@ -14,6 +15,7 @@ import {
 } from 'lucide-react';
 import {
   ALL_CURRICULUM_CARDS,
+  ALL_KARNAK_SENTENCES,
   LUXOR_INSCRIPTIONS,
   TIER_METADATA,
 } from '../data/curriculum';
@@ -38,6 +40,7 @@ export type AppRoute =
   | 'study'
   | 'drills'
   | 'names'
+  | 'karnak'
   | 'decoder'
   | 'arcade'
   | 'guide'
@@ -245,7 +248,7 @@ export function Dashboard({
       </section>
 
       {/* Game & Reference Modes Quick Grid */}
-      <section className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
+      <section className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
         <button
           type="button"
           onClick={() => onStartDrill()}
@@ -276,6 +279,23 @@ export function Dashboard({
             </div>
             <div className="text-xs text-stone-600 dark:text-stone-400">
               Kings, Gods & Phrases
+            </div>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onNavigate('karnak')}
+          className="flex min-h-24 flex-col justify-between rounded-xl border border-sky-700/35 bg-sky-50/75 p-3.5 text-left transition hover:border-sky-700 active:bg-sky-100/70 dark:border-sky-500/30 dark:bg-stone-900/85 dark:hover:border-sky-400"
+        >
+          <Landmark className="h-5 w-5 text-sky-800 dark:text-sky-400" />
+          <div>
+            <div className="text-sm font-bold text-stone-900 dark:text-stone-100">
+              Karnak Rooms
+            </div>
+            <div className="text-xs text-stone-600 dark:text-stone-400">
+              {state.completedKarnakSentences.length}/{ALL_KARNAK_SENTENCES.length}{' '}
+              wall sentences
             </div>
           </div>
         </button>

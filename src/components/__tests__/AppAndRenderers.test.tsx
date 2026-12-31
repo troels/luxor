@@ -210,4 +210,54 @@ describe('QuadratRenderer, Cartouche Epigraphy & Mobile App Shell', () => {
       })
     ).toBeInTheDocument();
   });
+
+  it('translates a complete Karnak Temple room sentence word-by-word via the Karnak tab', () => {
+    render(<App />);
+
+    const karnakTabButtons = screen.getAllByRole('button', {
+      name: /^Karnak$/i,
+    });
+    fireEvent.click(karnakTabButtons[0]!);
+
+    expect(
+      screen.getByRole('heading', {
+        name: /Karnak Temple — Room Sentence Translator/i,
+      })
+    ).toBeInTheDocument();
+
+    // Open the architectural precinct floorplan map and verify rooms appear
+    fireEvent.click(screen.getByRole('button', { name: /Temple Map/i }));
+    expect(
+      screen.getByText(/Karnak Precinct Architectural Floorplan/i)
+    ).toBeInTheDocument();
+
+    // Translate all 6 words of Room 1's Seti II Triple Bark Shrine sentence word-by-word
+    const expectedMeanings = [
+      'The Good God',
+      'Seti II (Userkheperure)',
+      'he made (this)',
+      'as his monument',
+      'for his father Amun-Ra,',
+      'Lord of Karnak (Most Select of Places).',
+    ];
+
+    expectedMeanings.forEach((meaning, idx) => {
+      fireEvent.click(screen.getByRole('button', { name: meaning }));
+      if (idx + 1 < expectedMeanings.length) {
+        fireEvent.click(screen.getByRole('button', { name: /Next Word/i }));
+      } else {
+        fireEvent.click(
+          screen.getByRole('button', {
+            name: /Complete Full Sentence Translation/i,
+          })
+        );
+      }
+    });
+
+    expect(screen.getByText(/Sentence Translated!/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/First-Try Accuracy: 6\/6 Words/i)
+    ).toBeInTheDocument();
+    expect(screen.getByText(/1\/21 Sentences/i)).toBeInTheDocument();
+  });
 });

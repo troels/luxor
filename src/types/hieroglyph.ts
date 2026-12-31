@@ -92,6 +92,41 @@ export interface MonumentInscription {
   clauses: MonumentClause[];
 }
 
+export interface KarnakWordToken {
+  id: string;
+  layout: QuadratNode;
+  transliteration: string;
+  pronounce: string;
+  meaning: string;            // Word/unit English translation assembled into the sentence
+  partOfSpeech: string;       // e.g. "Verb + Pronoun", "Royal Cartouche", "Preposition + Noun"
+  breakdown: string;          // Sign-by-sign explanation shown after solving or inspecting
+  options: string[];          // 4 choices (including exact `meaning`)
+}
+
+export interface KarnakSentence {
+  id: string;
+  title: string;
+  exactSpot: string;          // Where to stand inside this Karnak room to see the text
+  defaultDirection: 'ltr' | 'rtl';
+  fullTranslation: string;
+  historicalNote: string;
+  words: KarnakWordToken[];
+}
+
+export type KarnakAxisZone = 'main-axis' | 'north-wing' | 'south-wing';
+
+export interface KarnakRoom {
+  id: string;
+  roomNumber: number;
+  name: string;
+  egyptianName: string;
+  zone: string;
+  axis: KarnakAxisZone;
+  pharaohs: string;
+  atmosphere: string;
+  sentences: KarnakSentence[];
+}
+
 export interface TierMetadata {
   tier: TierNumber;
   title: string;

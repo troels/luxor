@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   ALL_CURRICULUM_CARDS,
+  ALL_KARNAK_SENTENCES,
   CARD_BY_ID,
   GLYPH_SIGN_MAP,
   GLYPH_SIGNS,
+  KARNAK_ROOMS,
   LUXOR_INSCRIPTIONS,
   LUXOR_PHARAOH_PAIRS,
 } from '../curriculum';
@@ -89,6 +91,37 @@ describe('Egyptological Curriculum & Unicode Integrity', () => {
         expect(clause.options).toHaveLength(4);
         expect(new Set(clause.options).size).toBe(4);
         expect(clause.options).toContain(clause.translation);
+      }
+    }
+  });
+
+  it('validates all 10 Karnak Temple Rooms and word-by-word sentence options', () => {
+    expect(KARNAK_ROOMS).toHaveLength(10);
+    expect(ALL_KARNAK_SENTENCES.length).toBeGreaterThanOrEqual(20);
+
+    const seenSentenceIds = new Set<string>();
+    for (const room of KARNAK_ROOMS) {
+      expect(room.sentences.length).toBeGreaterThanOrEqual(2);
+
+      for (const sentence of room.sentences) {
+        expect(seenSentenceIds.has(sentence.id)).toBe(false);
+        seenSentenceIds.add(sentence.id);
+        expect(sentence.words.length).toBeGreaterThanOrEqual(5);
+
+        for (const word of sentence.words) {
+          const signIds = extractSignIds(word.layout);
+          expect(signIds.length).toBeGreaterThan(0);
+          for (const id of signIds) {
+            expect(
+              GLYPH_SIGN_MAP[id],
+              `Karnak room ${room.id} sentence ${sentence.id} word ${word.id} references unknown sign "${id}"`
+            ).toBeDefined();
+          }
+
+          expect(word.options).toHaveLength(4);
+          expect(new Set(word.options).size).toBe(4);
+          expect(word.options).toContain(word.meaning);
+        }
       }
     }
   });
