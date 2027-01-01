@@ -10,7 +10,9 @@ import {
   MapPin,
   Mountain,
   RotateCcw,
+  Search,
   Sparkles,
+  X,
 } from 'lucide-react';
 import { extractSignIds } from '../../data/layoutHelpers';
 import {
@@ -25,6 +27,7 @@ import type {
   WestBankRoom,
   WestBankSiteCategory,
 } from '../../types/hieroglyph';
+import { GoldStarCelebration } from '../GoldStarCelebration';
 import { QuadratRenderer } from '../hieroglyphs/QuadratRenderer';
 import { SignInspector } from '../hieroglyphs/SignInspector';
 
@@ -33,7 +36,12 @@ interface WestBankRoomsGameProps {
   onCompleteSentence: (sentenceId: string) => void;
 }
 
-type SiteFilter = 'all' | 'temples' | 'tombs';
+type SiteFilter =
+  | 'all'
+  | 'kings-valley'
+  | 'queens-valley'
+  | 'temples'
+  | 'nobles';
 
 const CATEGORY_GROUPS: {
   id: WestBankSiteCategory;
@@ -42,39 +50,93 @@ const CATEGORY_GROUPS: {
 }[] = [
   {
     id: 'mortuary-temple',
-    label: 'Mortuary Temples ("Mansions of Millions of Years")',
-    subtitle: 'Hatshepsut (Deir el-Bahari) · Medinet Habu · Ramesseum · Memnon & Qurna',
+    label: 'West Bank Mortuary Temples & Palaces (7 Sites · 21 Rooms)',
+    subtitle:
+      'Hatshepsut · Mentuhotep II & Thutmose III · Medinet Habu · Ramesseum · Memnon & Qurna · Merenptah & Malkata · Ptolemaic & Roman Temples',
   },
   {
-    id: 'royal-tomb',
-    label: 'Valley of the Kings Royal Tombs (Ta-Set-Aat)',
-    subtitle: 'KV62 Tutankhamun · KV17 Seti I · KV9 Ramesses V/VI · KV2 & KV14',
+    id: 'kings-valley',
+    label: 'Valley of the Kings — All 18 Decorated Royal Tombs (54 Rooms)',
+    subtitle:
+      'KV1 · KV2 · KV4 · KV6 · KV8 · KV9 · KV11 Harpers · KV14 · KV15 · KV16 · KV17 Seti I · KV34 · KV35 · KV43 · KV47 · KV57 · KV62 Tutankhamun · WV22/WV23',
   },
   {
-    id: 'queen-noble-tomb',
-    label: 'Valley of the Queens, Deir el-Medina & Nobles’ Graves',
-    subtitle: 'QV66 Queen Nefertari · TT1 Sennedjem · TT359 Inherkhau · TT96 Sennefer',
+    id: 'queens-valley',
+    label: 'Valley of the Queens — All 8 Decorated Tombs (24 Rooms)',
+    subtitle:
+      'QV66 Nefertari · QV55 Amun-her-khepeshef · QV44 Khaemwaset · QV52 Queen Tyti · QV42 · QV43 · QV68/QV60 Meritamen & Nebettawy · QV80/QV51 Tuya & Isis',
+  },
+  {
+    id: 'artisan-noble-tomb',
+    label: 'Deir el-Medina Artisans & Sheikh Abd el-Qurna Nobles (6 Rooms)',
+    subtitle:
+      'TT1 Sennedjem · TT359 Inherkhau · TT96 Sennefer · TT52 Nakht · TT69 Menna · TT100 Vizier Rekhmire',
   },
 ];
+
+const CATEGORY_BADGES: Record<WestBankSiteCategory, string> = {
+  'mortuary-temple': 'Mortuary Temple',
+  'kings-valley': 'Valley of the Kings',
+  'queens-valley': 'Valley of the Queens',
+  'artisan-noble-tomb': 'Artisans & Nobles Tomb',
+};
+
+function matchesSiteFilter(
+  monument: WestBankMonument,
+  filter: SiteFilter
+): boolean {
+  if (filter === 'kings-valley') return monument.category === 'kings-valley';
+  if (filter === 'queens-valley') return monument.category === 'queens-valley';
+  if (filter === 'temples') return monument.category === 'mortuary-temple';
+  if (filter === 'nobles') return monument.category === 'artisan-noble-tomb';
+  return true;
+}
 
 export function WestBankRoomsGame({
   completedSentences,
   onCompleteSentence,
 }: WestBankRoomsGameProps) {
   const [siteFilter, setSiteFilter] = useState<SiteFilter>('all');
+  const [searchQuery, setSearchQuery] = useState('');
   const [selectedMonumentId, setSelectedMonumentId] = useState<string>(
     WEST_BANK_MONUMENTS[0]!.id
   );
 
+  const categoryCounts = useMemo(() => {
+    const counts = {
+      all: WEST_BANK_MONUMENTS.length,
+      kingsValley: 0,
+      queensValley: 0,
+      temples: 0,
+      nobles: 0,
+    };
+    for (const m of WEST_BANK_MONUMENTS) {
+      if (m.category === 'kings-valley') counts.kingsValley += 1;
+      else if (m.category === 'queens-valley') counts.queensValley += 1;
+      else if (m.category === 'mortuary-temple') counts.temples += 1;
+      else if (m.category === 'artisan-noble-tomb') counts.nobles += 1;
+    }
+    return counts;
+  }, []);
+
   const visibleMonuments = useMemo(() => {
-    if (siteFilter === 'temples') {
-      return WEST_BANK_MONUMENTS.filter((m) => m.category === 'mortuary-temple');
-    }
-    if (siteFilter === 'tombs') {
-      return WEST_BANK_MONUMENTS.filter((m) => m.category !== 'mortuary-temple');
-    }
-    return WEST_BANK_MONUMENTS;
-  }, [siteFilter]);
+    const q = searchQuery.trim().toLowerCase();
+    return WEST_BANK_MONUMENTS.filter((m) => {
+      if (!matchesSiteFilter(m, siteFilter)) return false;
+      if (!q) return true;
+      const haystack = [
+        m.name,
+        m.egyptianName,
+        m.rulers,
+        m.area,
+        m.overview,
+        ...m.rooms.map((r) => `${r.name} ${r.egyptianName}`),
+      ]
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(q);
+    });
+  }, [siteFilter, searchQuery]);
 
   const monument: WestBankMonument =
     WEST_BANK_MONUMENTS.find((m) => m.id === selectedMonumentId) ??
@@ -178,12 +240,14 @@ export function WestBankRoomsGame({
 
   function handleChangeFilter(nextFilter: SiteFilter) {
     setSiteFilter(nextFilter);
-    const filtered =
-      nextFilter === 'temples'
-        ? WEST_BANK_MONUMENTS.filter((m) => m.category === 'mortuary-temple')
-        : nextFilter === 'tombs'
-          ? WEST_BANK_MONUMENTS.filter((m) => m.category !== 'mortuary-temple')
-          : WEST_BANK_MONUMENTS;
+    const q = searchQuery.trim().toLowerCase();
+    const filtered = WEST_BANK_MONUMENTS.filter((m) => {
+      if (!matchesSiteFilter(m, nextFilter)) return false;
+      if (!q) return true;
+      return `${m.name} ${m.egyptianName} ${m.rulers}`
+        .toLowerCase()
+        .includes(q);
+    });
     if (!filtered.some((m) => m.id === monument.id) && filtered[0]) {
       handleSelectMonument(filtered[0]);
     }
@@ -229,10 +293,9 @@ export function WestBankRoomsGame({
     (m) => m.id === monument.id
   );
   const nextMonument =
-    WEST_BANK_MONUMENTS[(currentMonumentIdx + 1) % WEST_BANK_MONUMENTS.length] ??
-    null;
-
-  const isTomb = monument.category !== 'mortuary-temple';
+    WEST_BANK_MONUMENTS[
+      (currentMonumentIdx + 1) % WEST_BANK_MONUMENTS.length
+    ] ?? null;
 
   return (
     <div className="space-y-4">
@@ -242,15 +305,16 @@ export function WestBankRoomsGame({
           <div>
             <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-900/10 px-2.5 py-0.5 text-[11px] font-bold text-amber-900 dark:bg-amber-400/15 dark:text-amber-300">
               <Mountain className="h-3.5 w-3.5" />
-              Imentet Waset (𓋿𓋆) · 10 Sites · {ALL_WEST_BANK_ROOMS.length} Rooms
+              Imentet Waset (𓋿𓋆) · {WEST_BANK_MONUMENTS.length} Sites ·{' '}
+              {ALL_WEST_BANK_ROOMS.length} Rooms
             </div>
             <h1 className="mt-1 text-xl font-extrabold tracking-tight text-stone-900 sm:text-2xl dark:text-white">
               West Bank Temples & Graves — Room by Room
             </h1>
             <p className="mt-0.5 max-w-2xl text-xs text-stone-700 sm:text-sm dark:text-stone-300">
-              Walk room by room through Hatshepsut’s Temple, Medinet Habu, the
-              Ramesseum, the Valley of the Kings, Nefertari’s Tomb, and Deir
-              el-Medina, translating each wall word by word.
+              Walk room by room through all 18 decorated tombs in the Valley of
+              the Kings, all 8 decorated tombs in the Valley of the Queens, 7
+              West Bank Mortuary Temples, Deir el-Medina, and Qurna Nobles.
             </p>
           </div>
 
@@ -278,10 +342,10 @@ export function WestBankRoomsGame({
         {/* Collapsible West Bank Necropolis Overview Map */}
         {mapOpen && (
           <div className="mt-3.5 space-y-2.5 rounded-xl border border-amber-900/15 bg-white/85 p-3 dark:border-stone-800 dark:bg-stone-950/85">
-            <div className="flex items-center justify-between text-xs font-bold text-stone-700 dark:text-stone-300">
-              <span>Luxor West Bank Overview (Tap any Temple or Tomb)</span>
+            <div className="flex flex-wrap items-center justify-between gap-1 text-xs font-bold text-stone-700 dark:text-stone-300">
+              <span>Luxor West Bank Complete Directory (Tap any Temple or Tomb)</span>
               <span className="text-[11px] text-stone-500">
-                3 Rooms per Site · 30 Total
+                3 Rooms per Site · {ALL_WEST_BANK_ROOMS.length} Total Rooms
               </span>
             </div>
             {CATEGORY_GROUPS.map((group) => {
@@ -301,7 +365,7 @@ export function WestBankRoomsGame({
                       {group.subtitle}
                     </span>
                   </div>
-                  <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
                     {sites.map((site) => {
                       const siteSentences = site.rooms.flatMap(
                         (r) => r.sentences
@@ -344,83 +408,131 @@ export function WestBankRoomsGame({
         )}
       </section>
 
-      {/* Filter Tabs (All / Mortuary Temples / Tombs & Graves) + Swipeable Site Strip */}
+      {/* Filter Pills (All / Kings Valley / Queens Valley / Temples / Nobles) + Instant Search + Swipeable Strip */}
       <div className="space-y-2">
-        <div className="inline-grid grid-cols-3 gap-1 rounded-xl bg-stone-200/80 p-1 dark:bg-stone-900">
-          {(
-            [
-              { id: 'all', label: 'All Sites (10)' },
-              { id: 'temples', label: 'Temples (4)' },
-              { id: 'tombs', label: 'Graves & Tombs (6)' },
-            ] as const
-          ).map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              onClick={() => handleChangeFilter(f.id)}
-              className={`min-h-9 rounded-lg px-3 py-1 text-xs font-bold transition ${
-                siteFilter === f.id
-                  ? 'bg-white text-stone-950 shadow-2xs dark:bg-stone-800 dark:text-white'
-                  : 'text-stone-600 dark:text-stone-400'
-              }`}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
-
-        <div
-          className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1"
-          aria-label="West Bank monuments list"
-        >
-          {visibleMonuments.map((item) => {
-            const active = item.id === monument.id;
-            const itemSentences = item.rooms.flatMap((r) => r.sentences);
-            const doneCount = itemSentences.filter((s) =>
-              completedSet.has(s.id)
-            ).length;
-            const mastered = doneCount === itemSentences.length;
-
-            return (
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div className="no-scrollbar -mx-1 flex gap-1 overflow-x-auto px-1">
+            {(
+              [
+                { id: 'all', label: `All (${categoryCounts.all})` },
+                {
+                  id: 'kings-valley',
+                  label: `Kings Valley (${categoryCounts.kingsValley})`,
+                },
+                {
+                  id: 'queens-valley',
+                  label: `Queens Valley (${categoryCounts.queensValley})`,
+                },
+                { id: 'temples', label: `Temples (${categoryCounts.temples})` },
+                { id: 'nobles', label: `Nobles (${categoryCounts.nobles})` },
+              ] as const
+            ).map((f) => (
               <button
-                key={item.id}
+                key={f.id}
                 type="button"
-                onClick={() => handleSelectMonument(item)}
-                className={`flex min-h-11 shrink-0 items-center gap-2 rounded-xl border px-3 py-1.5 text-left transition ${
-                  active
-                    ? 'border-amber-700 bg-amber-600 text-white shadow-2xs'
-                    : 'border-stone-300 bg-white/90 text-stone-800 hover:border-amber-500 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200'
+                onClick={() => handleChangeFilter(f.id)}
+                className={`min-h-10 shrink-0 rounded-xl px-3 py-1.5 text-xs font-extrabold transition ${
+                  siteFilter === f.id
+                    ? 'bg-amber-700 text-white shadow-2xs dark:bg-amber-600'
+                    : 'border border-stone-300 bg-white/90 text-stone-700 hover:border-amber-500 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300'
                 }`}
               >
-                <span
-                  className={`flex h-6 w-6 items-center justify-center rounded-lg text-xs font-extrabold ${
+                {f.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="relative sm:w-72">
+            <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-stone-400" />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search KV11, QV52, Seti, Harpers, Tyti..."
+              aria-label="Search West Bank temples and tombs"
+              className="min-h-10 w-full rounded-xl border border-stone-300 bg-white/95 pr-8 pl-9 text-xs font-semibold text-stone-800 placeholder:text-stone-400 focus:border-amber-600 focus:outline-none dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                aria-label="Clear search"
+                className="absolute top-1/2 right-2 -translate-y-1/2 rounded-md p-1 text-stone-400 hover:text-stone-700 dark:hover:text-stone-200"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
+        </div>
+
+        {visibleMonuments.length === 0 ? (
+          <div className="rounded-xl border border-stone-300 bg-white/90 p-3 text-xs font-semibold text-stone-600 dark:border-stone-800 dark:bg-stone-900 dark:text-stone-300">
+            No temples or tombs match “{searchQuery}” in this category.{' '}
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery('');
+                setSiteFilter('all');
+              }}
+              className="font-extrabold text-amber-800 underline dark:text-amber-300"
+            >
+              Show all {WEST_BANK_MONUMENTS.length} West Bank sites
+            </button>
+          </div>
+        ) : (
+          <div
+            className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1"
+            aria-label="West Bank monuments list"
+          >
+            {visibleMonuments.map((item) => {
+              const active = item.id === monument.id;
+              const itemSentences = item.rooms.flatMap((r) => r.sentences);
+              const doneCount = itemSentences.filter((s) =>
+                completedSet.has(s.id)
+              ).length;
+              const mastered = doneCount === itemSentences.length;
+
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleSelectMonument(item)}
+                  className={`flex min-h-11 shrink-0 items-center gap-2 rounded-xl border px-3 py-1.5 text-left transition ${
                     active
-                      ? 'bg-white/20 text-white'
-                      : mastered
-                        ? 'bg-emerald-600 text-white'
-                        : 'bg-amber-900/10 text-amber-900 dark:bg-stone-800 dark:text-amber-300'
+                      ? 'border-amber-700 bg-amber-600 text-white shadow-2xs'
+                      : 'border-stone-300 bg-white/90 text-stone-800 hover:border-amber-500 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200'
                   }`}
                 >
-                  {mastered ? '✓' : item.siteNumber}
-                </span>
-                <div>
-                  <div className="text-xs font-extrabold leading-tight">
-                    {item.name}
-                  </div>
-                  <div
-                    className={`text-[10px] ${
+                  <span
+                    className={`flex h-6 min-w-6 items-center justify-center rounded-lg px-1 text-xs font-extrabold ${
                       active
-                        ? 'text-amber-100'
-                        : 'text-stone-500 dark:text-stone-400'
+                        ? 'bg-white/20 text-white'
+                        : mastered
+                          ? 'bg-emerald-600 text-white'
+                          : 'bg-amber-900/10 text-amber-900 dark:bg-stone-800 dark:text-amber-300'
                     }`}
                   >
-                    {doneCount}/{item.rooms.length} rooms translated
+                    {mastered ? '✓' : item.siteNumber}
+                  </span>
+                  <div>
+                    <div className="text-xs font-extrabold leading-tight">
+                      {item.name}
+                    </div>
+                    <div
+                      className={`text-[10px] ${
+                        active
+                          ? 'text-amber-100'
+                          : 'text-stone-500 dark:text-stone-400'
+                      }`}
+                    >
+                      {doneCount}/{item.rooms.length} rooms translated
+                    </div>
                   </div>
-                </div>
-              </button>
-            );
-          })}
-        </div>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Selected Temple / Tomb Card & Room-by-Room Stepper */}
@@ -428,8 +540,8 @@ export function WestBankRoomsGame({
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
             <div className="text-[11px] font-bold tracking-wide text-amber-800 uppercase dark:text-amber-400">
-              {isTomb ? 'Royal / Noble Tomb' : 'Mortuary Temple'} ·{' '}
-              {monument.area} · {monument.rulers}
+              {CATEGORY_BADGES[monument.category]} · {monument.area} ·{' '}
+              {monument.rulers}
             </div>
             <h2 className="mt-0.5 text-lg font-extrabold text-stone-900 dark:text-white">
               {monument.name}
@@ -773,6 +885,12 @@ export function WestBankRoomsGame({
       {/* Sentence Completed — Full Translation, Historical Context & Walk Deeper CTA */}
       {phase === 'complete' && (
         <section className="rounded-2xl border border-emerald-600/45 bg-gradient-to-br from-emerald-50/95 via-white to-amber-50/80 p-5 shadow-xs dark:border-emerald-500/35 dark:from-stone-900 dark:via-stone-900 dark:to-emerald-950/30">
+          <div className="mb-3 flex justify-center">
+            <GoldStarCelebration
+              compact
+              label={`Room ${room.roomOrder} Gold Star!`}
+            />
+          </div>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-700 px-3 py-1 text-xs font-extrabold text-white">
               <CheckCircle2 className="h-4 w-4" />

@@ -1696,6 +1696,55 @@ export const TIER6_CARTOUCHE_CARDS: CurriculumCard[] = [
       'Sound it out with your Tier 1 alphabet: K-AI-S-R-S = CAESAR! Carved on Roman-era shrines from Luxor\'s West Bank (Deir el-Shelwit) to Karnak and Philae!',
     luxorLocations: ['Deir el-Shelwit Temple (south of Medinet Habu)', 'Karnak Temple of Augustus'],
   }),
+
+  // 50. QUEEN TYTI (Valley of the Queens Open Tomb QV52!)
+  makeCartoucheCard({
+    id: 'cartouche-tyti-nomen',
+    layout: cartouche('nomen', h(g('U33'), g('M17')), h(g('U33'), g('M17'), g('B1'))),
+    transliteration: 'tjtj',
+    pronounce: 'Tyti',
+    meaning: 'Queen Tyti (Valley of the Queens Tomb QV52)',
+    subtitle: '"King\'s Daughter, King\'s Wife, King\'s Mother"',
+    literalBreakdown:
+      'Slender Pestle ti + Reed j (𓍘𓇋) + Slender Pestle ti + Reed j (𓍘𓇋) + Seated Queen (𓁐) = TI-TI (Tyti)!',
+    mnemonic:
+      'Doubled Pestle + Reed (TI-TI) = QUEEN TYTI, owner of vivid star-ceilinged Tomb QV52 right on the standard Valley of the Queens route!',
+    luxorLocations: ['Valley of the Queens Open Tomb QV52'],
+  }),
+
+  // 51. QUEEN MERITAMEN (Valley of the Queens QV68 & Luxor/Karnak Colossi!)
+  makeCartoucheCard({
+    id: 'cartouche-meritamen-nomen',
+    layout: cartouche('nomen', h(g('M17'), v(g('Y5'), g('N35'))), h(g('U7'), g('X1'), g('B1'))),
+    transliteration: 'mrjt-jmn',
+    pronounce: 'Meritamen',
+    meaning: 'Princess-Queen Meritamen (Tomb QV68 — Daughter & Wife of Ramesses II)',
+    subtitle: '"Beloved [Daughter] of Amun"',
+    literalBreakdown:
+      'Amun (𓇋𓏠𓈖, honored first) + Hoe + feminine Loaf t (𓌻𓏏 mrjt = "beloved") + Seated Queen (𓁐).',
+    mnemonic:
+      'Amun + Hoe + t = MERIT-AMEN! After Queen Nefertari passed away, eldest daughter Meritamen stood as Great Royal Wife beside Ramesses II\'s colossi and was buried in QV68!',
+    luxorLocations: ['Valley of the Queens Tomb QV68', 'Luxor Temple & Ramesseum Colossi'],
+  }),
+
+  // 52. QUEEN MOTHER MUT-TUY / TUYA (Valley of the Queens QV80 & Ramesseum!)
+  makeCartoucheCard({
+    id: 'cartouche-tuya-nomen',
+    layout: cartouche(
+      'nomen',
+      h(g('G14'), g('X1')),
+      h(g('X1'), g('G43'), g('M17'), g('G1'), g('B1'))
+    ),
+    transliteration: 'mwt-twjꜣ',
+    pronounce: 'Mut-Tuya (Queen Tuya)',
+    meaning: 'Queen-Mother Tuya / Mut-Tuy (Tomb QV80 — Mother of Ramesses II)',
+    subtitle: 'Wife of Seti I & revered Mother of Ramesses the Great',
+    literalBreakdown:
+      'Mother-Vulture Mut + t (𓅐𓏏) + Loaf T + Quail W + Reed Y + Vulture A + Queen (𓏏𓅱𓇋𓄿𓁐 = Tuya)!',
+    mnemonic:
+      'Vulture Mut + phonetic T-W-Y-A = QUEEN TUYA, honored with her own sanctuary inside the Ramesseum and grand tomb QV80 next to Nefertari!',
+    luxorLocations: ['Valley of the Queens Tomb QV80', 'The Ramesseum Double Sanctuary'],
+  }),
 ];
 
 export const LUXOR_PHARAOH_PAIRS: PharaohPair[] = [
@@ -2252,5 +2301,38 @@ export const LUXOR_PHARAOH_PAIRS: PharaohPair[] = [
     luxorSites: ['Deir el-Shelwit Isis Temple (Luxor West Bank)', 'Karnak Augustus Shrine'],
     quickSpotterClue:
       '1st Cartouche spells A-W-T-K-R-T-R ("Autokrator" = Emperor); 2nd Cartouche spells K-AI-S-R-S ("Kaisaros" = Caesar) phonetically!',
+  },
+  {
+    id: 'queen-tyti',
+    rulerName: 'Queen Tyti (Tomb QV52)',
+    role: "King's Mother & Wife",
+    dynasty: '20th Dynasty',
+    reign: 'c. 1155–1135 BCE',
+    nomenCardId: 'cartouche-tyti-nomen',
+    luxorSites: ['Valley of the Queens Open Tomb QV52'],
+    quickSpotterClue:
+      'Repeats Slender Pestle + Reed twice (𓍘𓇋𓍘𓇋 = TI-TI) inside a clean royal cartouche across QV52\'s starry walls!',
+  },
+  {
+    id: 'queen-meritamen',
+    rulerName: 'Queen Meritamen (Tomb QV68)',
+    role: 'Great Royal Wife',
+    dynasty: '19th Dynasty',
+    reign: '1279–1213 BCE',
+    nomenCardId: 'cartouche-meritamen-nomen',
+    luxorSites: ['Valley of the Queens Tomb QV68', 'Luxor Temple & Ramesseum Colossi'],
+    quickSpotterClue:
+      'Compact feminine cartouche: Amun (𓇋𓏠𓈖) + Hoe & Loaf t (𓌻𓏏 "Beloved of Amun") + Seated Queen!',
+  },
+  {
+    id: 'queen-tuya',
+    rulerName: 'Queen-Mother Tuya / Mut-Tuy (Tomb QV80)',
+    role: "King's Mother & Wife",
+    dynasty: '19th Dynasty',
+    reign: '1290–1257 BCE',
+    nomenCardId: 'cartouche-tuya-nomen',
+    luxorSites: ['Valley of the Queens Tomb QV80', 'The Ramesseum'],
+    quickSpotterClue:
+      'Vulture Mut (𓅐𓏏) at the top + phonetic T-W-Y-A (𓏏𓅱𓇋𓄿) for Seti I\'s wife and Ramesses II\'s mother!',
   },
 ];

@@ -64,6 +64,7 @@ export interface PharaohPair {
     | 'Pharaoh'
     | 'Female Pharaoh'
     | 'Great Royal Wife'
+    | "King's Mother & Wife"
     | 'Extended Throne Cartouche'
     | 'High Priest-King'
     | "God's Wife of Amun"
@@ -132,8 +133,9 @@ export interface KarnakRoom {
 
 export type WestBankSiteCategory =
   | 'mortuary-temple'
-  | 'royal-tomb'
-  | 'queen-noble-tomb';
+  | 'kings-valley'
+  | 'queens-valley'
+  | 'artisan-noble-tomb';
 
 export interface WestBankRoom {
   id: string;

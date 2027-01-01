@@ -22,7 +22,11 @@ export default defineConfig({
           if (id.includes('/src/data/karnakRooms')) {
             return 'data-karnak';
           }
-          if (id.includes('/src/data/westBankRooms')) {
+          if (
+            id.includes('/src/data/westBankRooms') ||
+            id.includes('/src/data/valleyOfTheKingsRooms') ||
+            id.includes('/src/data/valleyOfTheQueensRooms')
+          ) {
             return 'data-westbank';
           }
           if (id.includes('/src/data/inscriptions')) {

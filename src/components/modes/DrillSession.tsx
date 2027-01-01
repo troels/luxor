@@ -5,7 +5,6 @@ import {
   HelpCircle,
   RotateCcw,
   Sparkles,
-  Trophy,
 } from 'lucide-react';
 import {
   ALL_CURRICULUM_CARDS,
@@ -20,6 +19,7 @@ import {
 import { isCardPassed } from '../../lib/srs';
 import type { CurriculumCard, TierNumber } from '../../types/hieroglyph';
 import type { CardProgress } from '../../types/srs';
+import { GoldStarCelebration } from '../GoldStarCelebration';
 import { QuadratRenderer } from '../hieroglyphs/QuadratRenderer';
 import { SignInspector } from '../hieroglyphs/SignInspector';
 
@@ -264,8 +264,14 @@ export function DrillSession({
       {/* Finished Round Summary */}
       {!currentQuestion ? (
         <div className="rounded-2xl border border-amber-700/25 bg-white/95 p-6 text-center dark:border-stone-800 dark:bg-stone-900">
-          <Trophy className="mx-auto h-12 w-12 text-amber-500" />
-          <h2 className="mt-2 text-2xl font-extrabold">
+          <GoldStarCelebration
+            label={
+              score === questions.length
+                ? 'Flawless Drill Gold Star!'
+                : 'Drill Gold Star Earned!'
+            }
+          />
+          <h2 className="mt-3 text-2xl font-extrabold">
             Drill Complete: {score} / {questions.length}
           </h2>
           <p className="mt-1 text-sm text-stone-600 dark:text-stone-400">

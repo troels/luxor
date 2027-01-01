@@ -12,7 +12,7 @@ import { TIER4_FORMULA_CARDS, TIER5_GOD_CARDS } from './titlesAndGods';
 /** Static counts so Dashboard renders without eagerly loading 130 kB of Karnak & Decoder ASTs */
 export const INSCRIPTION_COUNT = 12;
 export const KARNAK_SENTENCE_COUNT = 21;
-export const WEST_BANK_SENTENCE_COUNT = 30;
+export const WEST_BANK_SENTENCE_COUNT = 105;
 
 export const TIER_METADATA: TierMetadata[] = [
   {
@@ -40,7 +40,7 @@ export const TIER_METADATA: TierMetadata[] = [
     tier: 4,
     title: 'Royal Titles, Phrases & Tomb Names',
     shortTitle: 'Phrases & Sayings',
-    description: '58 temple sayings, West Bank tomb names & combined rituals ("Presenting Maat", "Opening of the Mouth", Sennedjem, Mayor Sennefer, Vizier Ramose...).',
+    description: '61 temple sayings, West Bank tomb names & combined rituals ("Presenting Maat", "Opening of the Mouth", Sennedjem, Mayor Sennefer, Nakht, Menna & Rekhmire...).',
     luxorPayoff: 'Decode blessings, ceremonies, sacred place names, and tomb owners across Karnak and the West Bank.',
   },
   {
@@ -54,7 +54,7 @@ export const TIER_METADATA: TierMetadata[] = [
     tier: 6,
     title: 'Luxor & Valley of the Kings Cartouches',
     shortTitle: 'Pharaohs',
-    description: '92 Royal Cartouches for 50 Pharaohs, Queens, Priest-Kings & Emperors from Kamose, Hatshepsut & Nefertiti to Nectanebo I, Cleopatra & Augustus.',
+    description: '95 Royal Cartouches for 53 Pharaohs, Queens, Priest-Kings & Emperors from Kamose, Hatshepsut & Nefertiti to Tyti, Meritamen, Tuya, Cleopatra & Augustus.',
     luxorPayoff: 'Walk down the Sphinx Avenue or into any temple or royal tomb and read the exact ruler\'s cartouche.',
   },
 ];

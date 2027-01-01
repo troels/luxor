@@ -65,8 +65,8 @@ describe('Egyptological Curriculum & Unicode Integrity', () => {
     }
   });
 
-  it('links all 50 Luxor Pharaohs, Consorts & Priest-Kings to valid cartouche cards', () => {
-    expect(LUXOR_PHARAOH_PAIRS).toHaveLength(50);
+  it('links all 53 Luxor Pharaohs, Consorts & Priest-Kings to valid cartouche cards', () => {
+    expect(LUXOR_PHARAOH_PAIRS).toHaveLength(53);
     for (const pair of LUXOR_PHARAOH_PAIRS) {
       if (pair.prenomenCardId) {
         const prenomen = CARD_BY_ID[pair.prenomenCardId];
@@ -135,14 +135,30 @@ describe('Egyptological Curriculum & Unicode Integrity', () => {
     }
   });
 
-  it('validates all 10 Luxor West Bank Temples & Graves (30 rooms) and word-by-word sentence options', () => {
-    expect(WEST_BANK_MONUMENTS).toHaveLength(10);
-    expect(ALL_WEST_BANK_ROOMS).toHaveLength(30);
-    expect(ALL_WEST_BANK_SENTENCES).toHaveLength(30);
+  it('validates all 35 Luxor West Bank Temples, Kings Valley, Queens Valley & Nobles Graves (105 rooms)', () => {
+    expect(WEST_BANK_MONUMENTS).toHaveLength(35);
+    expect(ALL_WEST_BANK_ROOMS).toHaveLength(105);
+    expect(ALL_WEST_BANK_SENTENCES).toHaveLength(105);
     expect(WEST_BANK_SENTENCE_COUNT).toBe(ALL_WEST_BANK_SENTENCES.length);
 
+    expect(
+      WEST_BANK_MONUMENTS.filter((m) => m.category === 'kings-valley')
+    ).toHaveLength(18);
+    expect(
+      WEST_BANK_MONUMENTS.filter((m) => m.category === 'queens-valley')
+    ).toHaveLength(8);
+    expect(
+      WEST_BANK_MONUMENTS.filter((m) => m.category === 'mortuary-temple')
+    ).toHaveLength(7);
+    expect(
+      WEST_BANK_MONUMENTS.filter((m) => m.category === 'artisan-noble-tomb')
+    ).toHaveLength(2);
+
+    const seenMonumentIds = new Set<string>();
     const seenSentenceIds = new Set<string>();
     for (const monument of WEST_BANK_MONUMENTS) {
+      expect(seenMonumentIds.has(monument.id)).toBe(false);
+      seenMonumentIds.add(monument.id);
       expect(monument.rooms).toHaveLength(3);
 
       for (const room of monument.rooms) {

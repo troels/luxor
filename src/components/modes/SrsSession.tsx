@@ -11,6 +11,7 @@ import { generateMultipleChoiceQuestion } from '../../lib/quizEngine';
 import { formatIntervalPreview, isCardPassed } from '../../lib/srs';
 import type { CurriculumCard, ReadingDirection } from '../../types/hieroglyph';
 import type { CardProgress, ReviewRating } from '../../types/srs';
+import { GoldStarCelebration } from '../GoldStarCelebration';
 import { QuadratRenderer } from '../hieroglyphs/QuadratRenderer';
 import { SignInspector } from '../hieroglyphs/SignInspector';
 
@@ -217,9 +218,13 @@ export function SrsSession({
   if (!currentCard) {
     return (
       <div className="mx-auto max-w-lg rounded-2xl border border-amber-700/30 bg-white/95 p-6 text-center shadow-sm dark:border-amber-500/25 dark:bg-stone-900">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
-          <CheckCircle2 className="h-8 w-8" />
-        </div>
+        <GoldStarCelebration
+          label={
+            mode === 'lesson'
+              ? 'Lesson Gold Star Earned!'
+              : 'Review Gold Star Earned!'
+          }
+        />
         <h2 className="mt-3 text-2xl font-bold text-stone-900 dark:text-white">
           {mode === 'lesson' ? 'Lesson Graduated to SRS!' : 'Review Session Complete!'}
         </h2>

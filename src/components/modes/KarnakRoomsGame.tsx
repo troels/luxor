@@ -20,6 +20,7 @@ import type {
   KarnakRoom,
   KarnakSentence,
 } from '../../types/hieroglyph';
+import { GoldStarCelebration } from '../GoldStarCelebration';
 import { QuadratRenderer } from '../hieroglyphs/QuadratRenderer';
 import { SignInspector } from '../hieroglyphs/SignInspector';
 
@@ -658,6 +659,12 @@ export function KarnakRoomsGame({
       {/* Sentence Completed — Full Interlinear Gloss & Historical Context */}
       {phase === 'complete' && (
         <section className="rounded-2xl border border-emerald-600/45 bg-gradient-to-br from-emerald-50/95 via-white to-amber-50/80 p-5 shadow-xs dark:border-emerald-500/35 dark:from-stone-900 dark:via-stone-900 dark:to-emerald-950/30">
+          <div className="mb-3 flex justify-center">
+            <GoldStarCelebration
+              compact
+              label="Karnak Room Gold Star!"
+            />
+          </div>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-700 px-3 py-1 text-xs font-extrabold text-white">
               <CheckCircle2 className="h-4 w-4" />

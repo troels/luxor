@@ -132,7 +132,7 @@ describe('QuadratRenderer, Cartouche Epigraphy & Mobile App Shell', () => {
     );
 
     expect(
-      await screen.findByText(/Unit 6 of 7 · 92 Items/i)
+      await screen.findByText(/Unit 6 of 7 · 95 Items/i)
     ).toBeInTheDocument();
     expect(
       screen.getByRole('heading', { name: /Ramesses II \(Throne Name\)/i })
@@ -161,10 +161,10 @@ describe('QuadratRenderer, Cartouche Epigraphy & Mobile App Shell', () => {
         name: /Pharaohs, Gods & Phrases — Find by Signs/i,
       })
     ).toBeInTheDocument();
-    expect(screen.getByText(/All \(166\)/i)).toBeInTheDocument();
-    expect(screen.getByText(/Kings \(50\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/All \(172\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Kings \(53\)/i)).toBeInTheDocument();
     expect(screen.getByText(/Gods \(58\)/i)).toBeInTheDocument();
-    expect(screen.getByText(/Phrases \(58\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Phrases \(61\)/i)).toBeInTheDocument();
 
     // Tap Crescent Moon (N11) + Three Fox Skins (F31) -> narrows to Ahmose I & Queen Ahmose-Nefertari
     fireEvent.click(
@@ -184,7 +184,7 @@ describe('QuadratRenderer, Cartouche Epigraphy & Mobile App Shell', () => {
 
     // Clear and filter Phrases by Ankh (S34) + Prosperity fire-drill (U28) -> "Life, Prosperity, Health!"
     fireEvent.click(screen.getByRole('button', { name: /Clear All/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Phrases \(58\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Phrases \(61\)/i }));
     fireEvent.click(
       screen.getByRole('button', { name: /Filter by sign S34/i })
     );
@@ -198,7 +198,7 @@ describe('QuadratRenderer, Cartouche Epigraphy & Mobile App Shell', () => {
 
     // Filter All by Sun (N5) + Scarab (L1) + Wedjat Eye (D10) -> Seven Sacred Symbols Talisman Cartouche
     fireEvent.click(screen.getByRole('button', { name: /Clear All/i }));
-    fireEvent.click(screen.getByRole('button', { name: /All \(166\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /All \(172\)/i }));
     fireEvent.click(
       screen.getByRole('button', { name: /Filter by sign N5/i })
     );
@@ -258,6 +258,7 @@ describe('QuadratRenderer, Cartouche Epigraphy & Mobile App Shell', () => {
       }
     });
 
+    expect(screen.getByTestId('gold-star-celebration')).toBeInTheDocument();
     expect(screen.getByText(/Sentence Translated!/i)).toBeInTheDocument();
     expect(
       screen.getByText(/First-Try Accuracy: 6\/6 Words/i)
@@ -279,10 +280,19 @@ describe('QuadratRenderer, Cartouche Epigraphy & Mobile App Shell', () => {
       })
     ).toBeInTheDocument();
 
+    expect(
+      screen.getByRole('button', { name: /Kings Valley \(18\)/i })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /Queens Valley \(8\)/i })
+    ).toBeInTheDocument();
+
     // Open West Bank Map and jump into Tomb KV62 — King Tutankhamun
     fireEvent.click(screen.getByRole('button', { name: /West Bank Map/i }));
     fireEvent.click(
-      screen.getByRole('button', { name: /5\. Tomb KV62 — King Tutankhamun/i })
+      screen.getAllByRole('button', {
+        name: /Tomb KV62 — King Tutankhamun/i,
+      })[0]!
     );
 
     // Step into Room 2 of KV62 (Golden Burial Chamber — North Wall "Opening of the Mouth")
@@ -311,10 +321,11 @@ describe('QuadratRenderer, Cartouche Epigraphy & Mobile App Shell', () => {
       }
     });
 
+    expect(screen.getByTestId('gold-star-celebration')).toBeInTheDocument();
     expect(screen.getByText(/Room 2 Translated!/i)).toBeInTheDocument();
     expect(
       screen.getByText(/First-Try Accuracy: 5\/5 Words/i)
     ).toBeInTheDocument();
-    expect(screen.getByText(/1\/30 Rooms/i)).toBeInTheDocument();
+    expect(screen.getByText(/1\/105 Rooms/i)).toBeInTheDocument();
   });
 });

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Flame, Heart, Play, RotateCcw, Timer, Trophy, Zap } from 'lucide-react';
+import { Flame, Heart, Play, RotateCcw, Timer, Zap } from 'lucide-react';
 import { ALL_CURRICULUM_CARDS } from '../../data/curriculum';
 import {
   generateMultipleChoiceQuestion,
@@ -8,6 +8,7 @@ import {
 } from '../../lib/quizEngine';
 import { isCardPassed } from '../../lib/srs';
 import type { ArcadeStats, CardProgress } from '../../types/srs';
+import { GoldStarCelebration } from '../GoldStarCelebration';
 import { QuadratRenderer } from '../hieroglyphs/QuadratRenderer';
 
 type ArcadeVariant = 'blitz' | 'survival';
@@ -266,9 +267,15 @@ export function ArcadeMode({
 
     return (
       <div className="mx-auto max-w-md rounded-2xl border border-amber-700/30 bg-white/95 p-6 text-center dark:border-stone-800 dark:bg-stone-900">
-        <Trophy className="mx-auto h-12 w-12 text-amber-500" />
+        <GoldStarCelebration
+          label={
+            isNewRecord
+              ? 'New Record Gold Star!'
+              : 'Arcade Run Gold Star!'
+          }
+        />
         {isNewRecord && (
-          <span className="mt-2 inline-block rounded-full bg-amber-100 px-3 py-0.5 text-xs font-extrabold text-amber-900 dark:bg-amber-500/20 dark:text-amber-300">
+          <span className="mt-3 inline-block rounded-full bg-amber-100 px-3 py-0.5 text-xs font-extrabold text-amber-900 dark:bg-amber-500/20 dark:text-amber-300">
             New Personal Best!
           </span>
         )}

@@ -11,6 +11,7 @@ import { LUXOR_INSCRIPTIONS } from '../../data/inscriptions';
 import { extractSignIds } from '../../data/layoutHelpers';
 import { shuffleArray } from '../../lib/quizEngine';
 import type { MonumentInscription, ReadingDirection } from '../../types/hieroglyph';
+import { GoldStarCelebration } from '../GoldStarCelebration';
 import { QuadratRenderer } from '../hieroglyphs/QuadratRenderer';
 import { SignInspector } from '../hieroglyphs/SignInspector';
 
@@ -429,7 +430,11 @@ export function StatueDecoder({
             {/* PHASE 3: COMPLETE EPIGRAPHIC REVEAL */}
             {phase === 'complete' && (
               <div className="space-y-4 rounded-2xl border border-emerald-700/30 bg-emerald-50/40 p-4 dark:border-emerald-500/25 dark:bg-stone-950/70">
-                <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-300">
+                <GoldStarCelebration
+                  compact
+                  label="Monument Gold Star Earned!"
+                />
+                <div className="flex items-center justify-center gap-2 text-emerald-800 dark:text-emerald-300">
                   <CheckCircle2 className="h-5 w-5 shrink-0" />
                   <h3 className="text-base font-extrabold">
                     Inscription Decoded!
