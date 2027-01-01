@@ -1,0 +1,63 @@
+{
+  "id": "./",
+  "name": "Medew Neter — Luxor Hieroglyphs",
+  "short_name": "Luxor Glyphs",
+  "description": "Learn to read ancient Egyptian hieroglyphs, royal cartouches, Karnak walls, and Valley of the Kings & Queens tombs offline on your phone.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f7f1e3",
+  "theme_color": "#0c4a6e",
+  "categories": ["education", "games", "travel"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "West Bank & Kings Valley",
+      "short_name": "West Bank",
+      "description": "Translate Valley of the Kings & Queens rooms word by word",
+      "url": "./#/westbank",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Karnak Temple Rooms",
+      "short_name": "Karnak",
+      "description": "Translate Karnak Temple wall inscriptions room by room",
+      "url": "./#/karnak",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Find Names by Signs",
+      "short_name": "Find Names",
+      "description": "Look up Pharaoh cartouches, Gods, and Phrases by signs",
+      "url": "./#/names",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Gold Star Index",
+      "short_name": "Gold Stars",
+      "description": "View all earned Gold Stars across Luxor",
+      "url": "./#/stars",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

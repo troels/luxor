@@ -9,6 +9,7 @@ describe('QuadratRenderer, Cartouche Epigraphy & Mobile App Shell', () => {
     window.localStorage.clear();
     window.location.hash = '#/';
     window.scrollTo = vi.fn();
+    window.__deferredPwaPrompt = null;
   });
 
   it('mirrors asymmetrical signs in RTL/col-RTL while keeping symmetrical signs unmirrored', () => {
@@ -352,5 +353,45 @@ describe('QuadratRenderer, Cartouche Epigraphy & Mobile App Shell', () => {
     expect(
       screen.getByRole('button', { name: /Queens Valley \(0\/24\)/i })
     ).toBeInTheDocument();
+  });
+
+  it('offers to install the app on phones when beforeinstallprompt fires and via Settings guide', async () => {
+    const promptSpy = vi.fn().mockResolvedValue(undefined);
+    render(<App />);
+
+    // Simulate mobile browser firing beforeinstallprompt
+    const installEvent = Object.assign(
+      new Event('beforeinstallprompt', { cancelable: true }),
+      {
+        prompt: promptSpy,
+        userChoice: Promise.resolve({
+          outcome: 'accepted' as const,
+          platform: 'web',
+        }),
+      }
+    );
+    fireEvent(window, installEvent);
+
+    const banner = await screen.findByTestId('pwa-install-banner');
+    expect(banner).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', {
+        name: /Install Medew Neter as an App on Your Phone/i,
+      })
+    ).toBeInTheDocument();
+
+    // Tap "Install App" inside the offer banner -> triggers native browser install prompt
+    fireEvent.click(
+      screen.getByRole('button', { name: /^Install App$/i })
+    );
+    expect(promptSpy).toHaveBeenCalledTimes(1);
+
+    // Also verify manual install guide opens from Study Settings when native prompt is consumed
+    await vi.waitFor(() => {
+      expect(screen.queryByTestId('pwa-install-banner')).not.toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Open settings/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Install App$/i }));
+    expect(screen.getByTestId('pwa-install-guide-modal')).toBeInTheDocument();
   });
 });

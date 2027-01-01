@@ -3,6 +3,7 @@ import {
   BookOpen,
   Compass,
   Crown,
+  Download,
   Flame,
   Gamepad2,
   Home,
@@ -11,6 +12,7 @@ import {
   Moon,
   Mountain,
   Settings,
+  Smartphone,
   Star,
   Sun,
   Swords,
@@ -29,6 +31,11 @@ import {
   upsertCollectibleStar,
 } from './lib/goldStars';
 import { getDueCards, getNextNewCards, scheduleCard } from './lib/srs';
+import { usePwaInstall } from './lib/pwaInstall';
+import {
+  InstallAppBanner,
+  InstallAppGuideModal,
+} from './components/InstallAppBanner';
 import {
   computeUpdatedStreak,
   createDefaultState,
@@ -188,9 +195,10 @@ export function App() {
   >(undefined);
   const [westBankKey, setWestBankKey] = useState(0);
 
-  // Settings modal
+  // Settings modal & PWA phone install controller
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
+  const pwa = usePwaInstall();
 
   // Sync persisted state to localStorage
   useEffect(() => {
@@ -692,6 +700,18 @@ export function App() {
               {state.dailyStreak}
             </div>
 
+            {!pwa.isStandalone && pwa.canNativePrompt && (
+              <button
+                type="button"
+                onClick={() => void pwa.triggerInstall()}
+                title="Install as Phone App"
+                aria-label="Install app on phone"
+                className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-900 text-amber-300 shadow-2xs transition hover:bg-sky-800 dark:bg-sky-800"
+              >
+                <Download className="h-4 w-4" />
+              </button>
+            )}
+
             <button
               type="button"
               onClick={() => navigate('arcade')}
@@ -735,6 +755,15 @@ export function App() {
 
       {/* Main Content Container (padded cleanly above mobile bottom thumb nav) */}
       <main className="pb-mobile-nav mx-auto w-full max-w-5xl flex-1 px-3 pt-4 sm:px-5 sm:pt-6">
+        {pwa.shouldOfferBanner && (
+          <InstallAppBanner
+            platform={pwa.platform}
+            canNativePrompt={pwa.canNativePrompt}
+            onInstall={() => void pwa.triggerInstall()}
+            onDismiss={pwa.dismissBanner}
+          />
+        )}
+
         {route === 'home' && (
           <Dashboard
             state={state}
@@ -972,6 +1001,38 @@ export function App() {
                 </button>
               </div>
 
+              {/* Install as Offline Phone App */}
+              <div className="flex items-center justify-between gap-3 rounded-xl border border-sky-800/25 bg-sky-50/75 p-3.5 dark:border-sky-500/25 dark:bg-sky-950/35">
+                <div>
+                  <div className="flex items-center gap-1.5 text-sm font-bold text-stone-900 dark:text-white">
+                    <Smartphone className="h-4 w-4 text-sky-800 dark:text-sky-300" />
+                    Phone App (Offline Mode)
+                  </div>
+                  <div className="text-xs text-stone-600 dark:text-stone-400">
+                    {pwa.isStandalone
+                      ? 'Installed on Home Screen & cached for Luxor tombs'
+                      : 'Install on your phone for fullscreen offline use'}
+                  </div>
+                </div>
+                {pwa.isStandalone ? (
+                  <span className="shrink-0 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-extrabold text-white">
+                    ✓ Installed
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSettingsOpen(false);
+                      void pwa.triggerInstall();
+                    }}
+                    className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl bg-sky-900 px-3.5 py-1.5 text-xs font-extrabold text-white hover:bg-sky-800 dark:bg-sky-700"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    Install App
+                  </button>
+                )}
+              </div>
+
               {/* Storage Info & Reset */}
               <div className="border-t border-stone-300/70 pt-3 dark:border-stone-800">
                 <p className="text-xs text-stone-600 dark:text-stone-400">
@@ -1016,6 +1077,11 @@ export function App() {
           </div>
         </div>
       )}
+      <InstallAppGuideModal
+        open={pwa.guideOpen}
+        platform={pwa.platform}
+        onClose={() => pwa.setGuideOpen(false)}
+      />
     </div>
   );
 }
