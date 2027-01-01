@@ -26,6 +26,7 @@ export function createDefaultState(overrideSettings?: Partial<AppSettings>): Per
     progress: {},
     completedInscriptions: [],
     completedKarnakSentences: [],
+    completedWestBankSentences: [],
     dailyStreak: 0,
     lastStudyDate: null,
     totalReviews: 0,
@@ -95,6 +96,13 @@ export function loadAppState(): PersistedAppState {
         : [],
       completedKarnakSentences: Array.isArray(parsed.completedKarnakSentences)
         ? parsed.completedKarnakSentences.filter(
+            (x): x is string => typeof x === 'string'
+          )
+        : [],
+      completedWestBankSentences: Array.isArray(
+        parsed.completedWestBankSentences
+      )
+        ? parsed.completedWestBankSentences.filter(
             (x): x is string => typeof x === 'string'
           )
         : [],

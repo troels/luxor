@@ -9,6 +9,7 @@ import {
   Landmark,
   Layers,
   Lock,
+  Mountain,
   Sparkles,
   Swords,
   Unlock,
@@ -18,6 +19,7 @@ import {
   INSCRIPTION_COUNT,
   KARNAK_SENTENCE_COUNT,
   TIER_METADATA,
+  WEST_BANK_SENTENCE_COUNT,
 } from '../data/curriculum';
 import {
   getDueCards,
@@ -41,6 +43,7 @@ export type AppRoute =
   | 'drills'
   | 'names'
   | 'karnak'
+  | 'westbank'
   | 'decoder'
   | 'arcade'
   | 'guide'
@@ -248,7 +251,7 @@ export function Dashboard({
       </section>
 
       {/* Game & Reference Modes Quick Grid */}
-      <section className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
+      <section className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-7">
         <button
           type="button"
           onClick={() => onStartDrill()}
@@ -296,6 +299,23 @@ export function Dashboard({
             <div className="text-xs text-stone-600 dark:text-stone-400">
               {state.completedKarnakSentences.length}/{KARNAK_SENTENCE_COUNT}{' '}
               wall sentences
+            </div>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onNavigate('westbank')}
+          className="flex min-h-24 flex-col justify-between rounded-xl border border-emerald-700/35 bg-emerald-50/75 p-3.5 text-left transition hover:border-emerald-700 active:bg-emerald-100/70 dark:border-emerald-500/30 dark:bg-stone-900/85 dark:hover:border-emerald-400"
+        >
+          <Mountain className="h-5 w-5 text-emerald-800 dark:text-emerald-400" />
+          <div>
+            <div className="text-sm font-bold text-stone-900 dark:text-stone-100">
+              West Bank Rooms
+            </div>
+            <div className="text-xs text-stone-600 dark:text-stone-400">
+              {state.completedWestBankSentences.length}/{WEST_BANK_SENTENCE_COUNT}{' '}
+              temples & tombs
             </div>
           </div>
         </button>

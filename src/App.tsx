@@ -9,6 +9,7 @@ import {
   Landmark,
   Layers,
   Moon,
+  Mountain,
   Settings,
   Sun,
   Swords,
@@ -61,6 +62,10 @@ const loadUnitOverview = () =>
   import('./components/modes/UnitOverview').then((m) => ({
     default: m.UnitOverview,
   }));
+const loadWestBankRoomsGame = () =>
+  import('./components/modes/WestBankRoomsGame').then((m) => ({
+    default: m.WestBankRoomsGame,
+  }));
 
 const ArcadeMode = lazy(loadArcadeMode);
 const DrillSession = lazy(loadDrillSession);
@@ -70,6 +75,7 @@ const NamesBySignFinder = lazy(loadNamesBySignFinder);
 const SrsSession = lazy(loadSrsSession);
 const StatueDecoder = lazy(loadStatueDecoder);
 const UnitOverview = lazy(loadUnitOverview);
+const WestBankRoomsGame = lazy(loadWestBankRoomsGame);
 
 function prefetchRouteChunk(target: AppRoute) {
   switch (target) {
@@ -84,6 +90,9 @@ function prefetchRouteChunk(target: AppRoute) {
       break;
     case 'karnak':
       void loadKarnakRoomsGame();
+      break;
+    case 'westbank':
+      void loadWestBankRoomsGame();
       break;
     case 'decoder':
       void loadStatueDecoder();
@@ -108,6 +117,7 @@ const VALID_ROUTES: AppRoute[] = [
   'drills',
   'names',
   'karnak',
+  'westbank',
   'decoder',
   'arcade',
   'guide',
@@ -313,6 +323,23 @@ export function App() {
     });
   }
 
+  function handleCompleteWestBankSentence(sentenceId: string) {
+    setState((prev) => {
+      const exists = prev.completedWestBankSentences.includes(sentenceId);
+      const streakInfo = computeUpdatedStreak(
+        prev.dailyStreak,
+        prev.lastStudyDate
+      );
+      return {
+        ...prev,
+        completedWestBankSentences: exists
+          ? prev.completedWestBankSentences
+          : [...prev.completedWestBankSentences, sentenceId],
+        ...streakInfo,
+      };
+    });
+  }
+
   function handleArcadeResult(variant: 'blitz' | 'survival', value: number) {
     setState((prev) => {
       const streakInfo = computeUpdatedStreak(
@@ -382,6 +409,7 @@ export function App() {
     { id: 'drills', label: 'Drills', icon: Swords },
     { id: 'names', label: 'Names', icon: Crown },
     { id: 'karnak', label: 'Karnak', icon: Landmark },
+    { id: 'westbank', label: 'West Bank', icon: Mountain },
     { id: 'decoder', label: 'Decoder', icon: Compass },
     { id: 'guide', label: 'Guide', icon: BookOpen },
   ];
@@ -580,6 +608,13 @@ export function App() {
             />
           )}
 
+          {route === 'westbank' && (
+            <WestBankRoomsGame
+              completedSentences={state.completedWestBankSentences}
+              onCompleteSentence={handleCompleteWestBankSentence}
+            />
+          )}
+
           {route === 'decoder' && (
             <StatueDecoder
               key={decoderKey}
@@ -606,7 +641,7 @@ export function App() {
         aria-label="Mobile navigation"
         className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-amber-900/15 bg-[#f7f1e3]/95 backdrop-blur-md md:hidden dark:border-stone-800 dark:bg-[#141210]/95"
       >
-        <div className="grid grid-cols-7 px-0.5 pt-1">
+        <div className="grid grid-cols-8 px-0 pt-1">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = route === item.id;
@@ -637,7 +672,9 @@ export function App() {
                     </span>
                   )}
                 </div>
-                <span className="mt-0.5 text-[9.5px] sm:text-[11px]">{item.label}</span>
+                <span className="mt-0.5 whitespace-nowrap text-[8.5px] leading-none tracking-tight sm:text-[11px]">
+                  {item.label}
+                </span>
               </button>
             );
           })}

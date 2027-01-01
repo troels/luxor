@@ -262,4 +262,57 @@ describe('QuadratRenderer, Cartouche Epigraphy & Mobile App Shell', () => {
     ).toBeInTheDocument();
     expect(screen.getByText(/1\/21 Sentences/i)).toBeInTheDocument();
   });
+
+  it('walks room-by-room through Luxor West Bank Temples & Graves via the West Bank tab', async () => {
+    render(<App />);
+
+    const westBankTabButtons = screen.getAllByRole('button', {
+      name: /^West Bank$/i,
+    });
+    fireEvent.click(westBankTabButtons[0]!);
+
+    expect(
+      await screen.findByRole('heading', {
+        name: /West Bank Temples & Graves — Room by Room/i,
+      })
+    ).toBeInTheDocument();
+
+    // Open West Bank Map and jump into Tomb KV62 — King Tutankhamun
+    fireEvent.click(screen.getByRole('button', { name: /West Bank Map/i }));
+    fireEvent.click(
+      screen.getByRole('button', { name: /5\. Tomb KV62 — King Tutankhamun/i })
+    );
+
+    // Step into Room 2 of KV62 (Golden Burial Chamber — North Wall "Opening of the Mouth")
+    fireEvent.click(
+      screen.getByRole('button', { name: /Room 2 of 3.*Opening of the Mouth/i })
+    );
+
+    const kv62Room2Meanings = [
+      'The Dual King Kheperkheperure (Pharaoh Ay)',
+      'performs the "Opening of the Mouth"',
+      'for the Osiris-King Tutankhamun,',
+      'True of Voice,',
+      'so that he may live forever!',
+    ];
+
+    kv62Room2Meanings.forEach((meaning, idx) => {
+      fireEvent.click(screen.getByRole('button', { name: meaning }));
+      if (idx + 1 < kv62Room2Meanings.length) {
+        fireEvent.click(screen.getByRole('button', { name: /Next Word/i }));
+      } else {
+        fireEvent.click(
+          screen.getByRole('button', {
+            name: /Complete Full Room Translation/i,
+          })
+        );
+      }
+    });
+
+    expect(screen.getByText(/Room 2 Translated!/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/First-Try Accuracy: 5\/5 Words/i)
+    ).toBeInTheDocument();
+    expect(screen.getByText(/1\/30 Rooms/i)).toBeInTheDocument();
+  });
 });

@@ -127,6 +127,32 @@ export interface KarnakRoom {
   sentences: KarnakSentence[];
 }
 
+export type WestBankSiteCategory =
+  | 'mortuary-temple'
+  | 'royal-tomb'
+  | 'queen-noble-tomb';
+
+export interface WestBankRoom {
+  id: string;
+  roomOrder: number;
+  name: string;
+  egyptianName: string;
+  atmosphere: string;
+  sentences: KarnakSentence[];
+}
+
+export interface WestBankMonument {
+  id: string;
+  siteNumber: number;
+  name: string;
+  egyptianName: string;
+  category: WestBankSiteCategory;
+  area: string;
+  rulers: string;
+  overview: string;
+  rooms: WestBankRoom[];
+}
+
 export interface TierMetadata {
   tier: TierNumber;
   title: string;

@@ -25,15 +25,18 @@ function collectFiles(dir, acc = []) {
   return acc;
 }
 
-const files = [...collectFiles(path.join(rootDir, 'src')), path.join(rootDir, 'index.html')];
+const files = [
+  ...collectFiles(path.join(rootDir, 'src')),
+  path.join(rootDir, 'index.html'),
+];
 const glyphSet = new Set(['𓋹', '𓍹', '𓍺', '𓍷', '𓍶']);
+const hieroglyphRegex = /[\u{13000}-\u{13455}]/gu;
 
 for (const file of files) {
   if (!fs.existsSync(file)) continue;
-  const content = fs.readFileSync(file, 'utf8');
-  for (const ch of content) {
-    const cp = ch.codePointAt(0);
-    if (cp !== undefined && cp >= 0x13000 && cp <= 0x143fa) {
+  const matches = fs.readFileSync(file, 'utf8').match(hieroglyphRegex);
+  if (matches) {
+    for (const ch of matches) {
       glyphSet.add(ch);
     }
   }
@@ -43,8 +46,6 @@ const subsetText = Array.from(glyphSet).sort().join('');
 const sourceBuffer = fs.readFileSync(sourceFontPath);
 const subsetBuffer = await subsetFont(sourceBuffer, subsetText, {
   targetFormat: 'woff2',
-  noLayoutClosure: true,
-  layoutFeatures: [],
 });
 
 fs.mkdirSync(outDir, { recursive: true });

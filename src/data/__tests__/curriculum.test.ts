@@ -7,9 +7,15 @@ import {
   INSCRIPTION_COUNT,
   KARNAK_SENTENCE_COUNT,
   LUXOR_PHARAOH_PAIRS,
+  WEST_BANK_SENTENCE_COUNT,
 } from '../curriculum';
 import { LUXOR_INSCRIPTIONS } from '../inscriptions';
 import { ALL_KARNAK_SENTENCES, KARNAK_ROOMS } from '../karnakRooms';
+import {
+  ALL_WEST_BANK_ROOMS,
+  ALL_WEST_BANK_SENTENCES,
+  WEST_BANK_MONUMENTS,
+} from '../westBankRooms';
 import { extractSignIds } from '../layoutHelpers';
 
 describe('Egyptological Curriculum & Unicode Integrity', () => {
@@ -124,6 +130,43 @@ describe('Egyptological Curriculum & Unicode Integrity', () => {
           expect(word.options).toHaveLength(4);
           expect(new Set(word.options).size).toBe(4);
           expect(word.options).toContain(word.meaning);
+        }
+      }
+    }
+  });
+
+  it('validates all 10 Luxor West Bank Temples & Graves (30 rooms) and word-by-word sentence options', () => {
+    expect(WEST_BANK_MONUMENTS).toHaveLength(10);
+    expect(ALL_WEST_BANK_ROOMS).toHaveLength(30);
+    expect(ALL_WEST_BANK_SENTENCES).toHaveLength(30);
+    expect(WEST_BANK_SENTENCE_COUNT).toBe(ALL_WEST_BANK_SENTENCES.length);
+
+    const seenSentenceIds = new Set<string>();
+    for (const monument of WEST_BANK_MONUMENTS) {
+      expect(monument.rooms).toHaveLength(3);
+
+      for (const room of monument.rooms) {
+        expect(room.sentences.length).toBeGreaterThanOrEqual(1);
+
+        for (const sentence of room.sentences) {
+          expect(seenSentenceIds.has(sentence.id)).toBe(false);
+          seenSentenceIds.add(sentence.id);
+          expect(sentence.words.length).toBeGreaterThanOrEqual(5);
+
+          for (const word of sentence.words) {
+            const signIds = extractSignIds(word.layout);
+            expect(signIds.length).toBeGreaterThan(0);
+            for (const id of signIds) {
+              expect(
+                GLYPH_SIGN_MAP[id],
+                `West Bank site ${monument.id} room ${room.id} word ${word.id} references unknown sign "${id}"`
+              ).toBeDefined();
+            }
+
+            expect(word.options).toHaveLength(4);
+            expect(new Set(word.options).size).toBe(4);
+            expect(word.options).toContain(word.meaning);
+          }
         }
       }
     }

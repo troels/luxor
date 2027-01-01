@@ -12,6 +12,7 @@ import { TIER4_FORMULA_CARDS, TIER5_GOD_CARDS } from './titlesAndGods';
 /** Static counts so Dashboard renders without eagerly loading 130 kB of Karnak & Decoder ASTs */
 export const INSCRIPTION_COUNT = 12;
 export const KARNAK_SENTENCE_COUNT = 21;
+export const WEST_BANK_SENTENCE_COUNT = 30;
 
 export const TIER_METADATA: TierMetadata[] = [
   {

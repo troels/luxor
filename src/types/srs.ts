@@ -30,6 +30,7 @@ export interface PersistedAppState {
   progress: Record<string, CardProgress>;
   completedInscriptions: string[];
   completedKarnakSentences: string[];
+  completedWestBankSentences: string[];
   dailyStreak: number;
   lastStudyDate: string | null; // YYYY-MM-DD in local timezone
   totalReviews: number;
