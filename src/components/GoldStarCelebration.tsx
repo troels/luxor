@@ -5,6 +5,10 @@ interface GoldStarCelebrationProps {
   label?: string;
   /** Compact size for inline two-column completion panels */
   compact?: boolean;
+  /** Optional live total of earned Gold Stars */
+  totalStars?: number;
+  /** Optional callback to open the Gold Star Index directly */
+  onOpenIndex?: () => void;
 }
 
 const SPARKLE_PARTICLES: {
@@ -36,6 +40,8 @@ const SPARKLE_PARTICLES: {
 export function GoldStarCelebration({
   label = 'Gold Star Earned!',
   compact = false,
+  totalStars,
+  onOpenIndex,
 }: GoldStarCelebrationProps) {
   return (
     <div
@@ -235,6 +241,17 @@ export function GoldStarCelebration({
           𓋞
         </span>
       </div>
+
+      {onOpenIndex && (
+        <button
+          type="button"
+          onClick={onOpenIndex}
+          className="mt-1.5 inline-flex min-h-9 items-center gap-1 rounded-xl px-2.5 py-1 text-xs font-extrabold text-amber-800 underline decoration-amber-500/60 underline-offset-2 hover:text-amber-950 dark:text-amber-300 dark:hover:text-amber-100"
+        >
+          View Gold Star Index
+          {typeof totalStars === 'number' ? ` (★ ${totalStars})` : ''} →
+        </button>
+      )}
     </div>
   );
 }

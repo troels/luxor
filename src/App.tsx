@@ -11,12 +11,23 @@ import {
   Moon,
   Mountain,
   Settings,
+  Star,
   Sun,
   Swords,
   Trash2,
   X,
 } from 'lucide-react';
-import { ALL_CURRICULUM_CARDS } from './data/curriculum';
+import {
+  ALL_CURRICULUM_CARDS,
+  CARD_BY_ID,
+  TIER_METADATA,
+} from './data/curriculum';
+import {
+  appendSessionStar,
+  countEarnedGoldStars,
+  getCompletedUnitTiers,
+  upsertCollectibleStar,
+} from './lib/goldStars';
 import { getDueCards, getNextNewCards, scheduleCard } from './lib/srs';
 import {
   computeUpdatedStreak,
@@ -27,6 +38,7 @@ import {
 import type { CurriculumCard, TierNumber } from './types/hieroglyph';
 import type { PersistedAppState, ReviewRating } from './types/srs';
 import { type AppRoute, Dashboard } from './components/Dashboard';
+import type { StarJumpTarget } from './components/modes/GoldStarIndex';
 import type { SrsSessionMode } from './components/modes/SrsSession';
 import type { UnitNumber } from './components/modes/UnitOverview';
 
@@ -41,6 +53,10 @@ const loadDrillSession = () =>
 const loadFieldGuide = () =>
   import('./components/modes/FieldGuide').then((m) => ({
     default: m.FieldGuide,
+  }));
+const loadGoldStarIndex = () =>
+  import('./components/modes/GoldStarIndex').then((m) => ({
+    default: m.GoldStarIndex,
   }));
 const loadKarnakRoomsGame = () =>
   import('./components/modes/KarnakRoomsGame').then((m) => ({
@@ -70,6 +86,7 @@ const loadWestBankRoomsGame = () =>
 const ArcadeMode = lazy(loadArcadeMode);
 const DrillSession = lazy(loadDrillSession);
 const FieldGuide = lazy(loadFieldGuide);
+const GoldStarIndex = lazy(loadGoldStarIndex);
 const KarnakRoomsGame = lazy(loadKarnakRoomsGame);
 const NamesBySignFinder = lazy(loadNamesBySignFinder);
 const SrsSession = lazy(loadSrsSession);
@@ -106,6 +123,9 @@ function prefetchRouteChunk(target: AppRoute) {
     case 'unit':
       void loadUnitOverview();
       break;
+    case 'stars':
+      void loadGoldStarIndex();
+      break;
     default:
       break;
   }
@@ -122,6 +142,7 @@ const VALID_ROUTES: AppRoute[] = [
   'arcade',
   'guide',
   'unit',
+  'stars',
 ];
 
 function parseHashLocation(): { route: AppRoute; unit: UnitNumber } {
@@ -158,6 +179,14 @@ export function App() {
     string | undefined
   >(undefined);
   const [decoderKey, setDecoderKey] = useState(0);
+  const [karnakSentenceId, setKarnakSentenceId] = useState<string | undefined>(
+    undefined
+  );
+  const [karnakKey, setKarnakKey] = useState(0);
+  const [westBankSentenceId, setWestBankSentenceId] = useState<
+    string | undefined
+  >(undefined);
+  const [westBankKey, setWestBankKey] = useState(0);
 
   // Settings modal
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -223,6 +252,47 @@ export function App() {
     navigate('decoder');
   }
 
+  function handleJumpFromStarIndex(target: StarJumpTarget) {
+    switch (target.kind) {
+      case 'lesson':
+        startLessonSession();
+        break;
+      case 'review':
+        if (getDueCards(ALL_CURRICULUM_CARDS, state.progress).length > 0) {
+          startReviewSession();
+        } else {
+          startLessonSession();
+        }
+        break;
+      case 'drill':
+        startDrillSession();
+        break;
+      case 'arcade':
+        navigate('arcade');
+        break;
+      case 'unit':
+        openUnit(target.unit ?? 1);
+        break;
+      case 'decoder':
+        if (target.inscriptionId) {
+          openInscriptionInDecoder(target.inscriptionId);
+        } else {
+          navigate('decoder');
+        }
+        break;
+      case 'karnak':
+        setKarnakSentenceId(target.karnakSentenceId);
+        setKarnakKey((k) => k + 1);
+        navigate('karnak');
+        break;
+      case 'westbank':
+        setWestBankSentenceId(target.westBankSentenceId);
+        setWestBankKey((k) => k + 1);
+        navigate('westbank');
+        break;
+    }
+  }
+
   function startReviewSession() {
     const due = getDueCards(ALL_CURRICULUM_CARDS, state.progress);
     setStudyMode('review');
@@ -273,23 +343,88 @@ export function App() {
   function handleRateCard(cardId: string, rating: ReviewRating) {
     setState((prev) => {
       const updatedCard = scheduleCard(prev.progress[cardId], cardId, rating);
+      const nextProgress = {
+        ...prev.progress,
+        [cardId]: updatedCard,
+      };
       const streakInfo = computeUpdatedStreak(
         prev.dailyStreak,
         prev.lastStudyDate
       );
+
+      let nextEarnedStars = prev.earnedStars;
+      const card = CARD_BY_ID[cardId];
+      if (card) {
+        const wasDone = getCompletedUnitTiers(prev.progress).includes(
+          card.tier
+        );
+        const nowDone = getCompletedUnitTiers(nextProgress).includes(card.tier);
+        if (!wasDone && nowDone) {
+          const meta = TIER_METADATA.find((t) => t.tier === card.tier);
+          nextEarnedStars = upsertCollectibleStar(nextEarnedStars, {
+            id: `unit:${card.tier}`,
+            category: 'unit',
+            title: `Unit ${card.tier} Complete: ${meta?.title ?? ''}`,
+            subtitle: meta?.luxorPayoff ?? 'All unit cards passed!',
+          });
+        }
+      }
+
       return {
         ...prev,
-        progress: {
-          ...prev.progress,
-          [cardId]: updatedCard,
-        },
+        progress: nextProgress,
+        earnedStars: nextEarnedStars,
         totalReviews: prev.totalReviews + 1,
         ...streakInfo,
       };
     });
   }
 
-  function handleCompleteInscription(inscriptionId: string) {
+  function handleCompleteSrsSession(info: {
+    mode: SrsSessionMode;
+    cardsCount: number;
+    tier?: TierNumber;
+  }) {
+    setState((prev) => ({
+      ...prev,
+      earnedStars: appendSessionStar(prev.earnedStars, {
+        category: info.mode,
+        title:
+          info.mode === 'lesson'
+            ? `Guided Lesson Graduated${info.tier ? ` (Unit ${info.tier})` : ''}`
+            : 'Daily SRS Review Session Complete',
+        subtitle:
+          info.mode === 'lesson'
+            ? `Unlocked & verified ${info.cardsCount} new Luxor hieroglyph card${info.cardsCount === 1 ? '' : 's'}`
+            : `Reviewed ${info.cardsCount} spaced-repetition card${info.cardsCount === 1 ? '' : 's'}`,
+      }),
+    }));
+  }
+
+  function handleCompleteDrill(info: {
+    score: number;
+    total: number;
+    tier?: TierNumber;
+  }) {
+    setState((prev) => ({
+      ...prev,
+      earnedStars: appendSessionStar(prev.earnedStars, {
+        category: 'drill',
+        title:
+          info.score === info.total
+            ? `Flawless Mixed Drill (${info.score}/${info.total})`
+            : `Mixed Drill Completed (${info.score}/${info.total})`,
+        subtitle: info.tier
+          ? `Unit ${info.tier} Passed-Lesson Drill`
+          : 'All Passed Lessons Mixed Drill',
+      }),
+    }));
+  }
+
+  function handleCompleteInscription(
+    inscriptionId: string,
+    meta?: { title: string; subtitle: string }
+  ) {
     setState((prev) => {
       const exists = prev.completedInscriptions.includes(inscriptionId);
       const streakInfo = computeUpdatedStreak(
@@ -301,12 +436,21 @@ export function App() {
         completedInscriptions: exists
           ? prev.completedInscriptions
           : [...prev.completedInscriptions, inscriptionId],
+        earnedStars: upsertCollectibleStar(prev.earnedStars, {
+          id: `decoder:${inscriptionId}`,
+          category: 'decoder',
+          title: meta?.title ?? `Luxor Monument Decoded (${inscriptionId})`,
+          subtitle: meta?.subtitle ?? 'Luxor Statue & Obelisk Decoder',
+        }),
         ...streakInfo,
       };
     });
   }
 
-  function handleCompleteKarnakSentence(sentenceId: string) {
+  function handleCompleteKarnakSentence(
+    sentenceId: string,
+    meta?: { title: string; subtitle: string }
+  ) {
     setState((prev) => {
       const exists = prev.completedKarnakSentences.includes(sentenceId);
       const streakInfo = computeUpdatedStreak(
@@ -318,12 +462,21 @@ export function App() {
         completedKarnakSentences: exists
           ? prev.completedKarnakSentences
           : [...prev.completedKarnakSentences, sentenceId],
+        earnedStars: upsertCollectibleStar(prev.earnedStars, {
+          id: `karnak:${sentenceId}`,
+          category: 'karnak',
+          title: meta?.title ?? `Karnak Wall Translated (${sentenceId})`,
+          subtitle: meta?.subtitle ?? 'Karnak Temple Precinct',
+        }),
         ...streakInfo,
       };
     });
   }
 
-  function handleCompleteWestBankSentence(sentenceId: string) {
+  function handleCompleteWestBankSentence(
+    sentenceId: string,
+    meta?: { title: string; subtitle: string }
+  ) {
     setState((prev) => {
       const exists = prev.completedWestBankSentences.includes(sentenceId);
       const streakInfo = computeUpdatedStreak(
@@ -335,6 +488,12 @@ export function App() {
         completedWestBankSentences: exists
           ? prev.completedWestBankSentences
           : [...prev.completedWestBankSentences, sentenceId],
+        earnedStars: upsertCollectibleStar(prev.earnedStars, {
+          id: `westbank:${sentenceId}`,
+          category: 'westbank',
+          title: meta?.title ?? `West Bank Room Translated (${sentenceId})`,
+          subtitle: meta?.subtitle ?? 'Luxor West Bank Temples & Tombs',
+        }),
         ...streakInfo,
       };
     });
@@ -346,6 +505,10 @@ export function App() {
         prev.dailyStreak,
         prev.lastStudyDate
       );
+      const isRecord =
+        variant === 'blitz'
+          ? value > prev.arcade.bestBlitzScore && value > 0
+          : value > prev.arcade.bestSurvivalStreak && value > 0;
       return {
         ...prev,
         arcade: {
@@ -359,6 +522,16 @@ export function App() {
               : prev.arcade.bestSurvivalStreak,
           gamesPlayed: prev.arcade.gamesPlayed + 1,
         },
+        earnedStars: appendSessionStar(prev.earnedStars, {
+          category: 'arcade',
+          title:
+            variant === 'blitz'
+              ? `60s Temple Blitz · ${value} pts`
+              : `3-Life Survival · ${value} Streak`,
+          subtitle: isRecord
+            ? 'New Personal Best in Luxor Temple Arcade!'
+            : 'Luxor Temple Sight-Reading Arcade',
+        }),
         ...streakInfo,
       };
     });
@@ -392,6 +565,7 @@ export function App() {
   }
 
   const dueCount = getDueCards(ALL_CURRICULUM_CARDS, state.progress).length;
+  const totalGoldStars = countEarnedGoldStars(state);
 
   const navItems: {
     id: AppRoute;
@@ -494,6 +668,22 @@ export function App() {
 
           {/* Right Utility Controls */}
           <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onPointerEnter={() => prefetchRouteChunk('stars')}
+              onClick={() => navigate('stars')}
+              title="Open Earned Gold Stars Index"
+              aria-label={`Open Gold Star Index (${totalGoldStars} earned)`}
+              className={`inline-flex h-8 items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-extrabold transition ${
+                route === 'stars'
+                  ? 'border-amber-600 bg-amber-500 text-stone-950 shadow-2xs'
+                  : 'border-amber-500/45 bg-amber-100/90 text-amber-950 hover:border-amber-600 dark:border-amber-400/35 dark:bg-amber-500/15 dark:text-amber-200'
+              }`}
+            >
+              <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-600 dark:text-amber-300" />
+              <span>{totalGoldStars}</span>
+            </button>
+
             <div
               title="Daily study streak"
               className="inline-flex items-center gap-1 rounded-full bg-amber-900/10 px-2.5 py-1 text-xs font-extrabold text-amber-950 dark:bg-stone-800 dark:text-amber-300"
@@ -587,6 +777,9 @@ export function App() {
               initialCards={studyCards}
               progressMap={state.progress}
               onRateCard={handleRateCard}
+              onCompleteSession={handleCompleteSrsSession}
+              totalStars={totalGoldStars}
+              onOpenStars={() => navigate('stars')}
               onExit={() => navigate('home')}
             />
           )}
@@ -596,6 +789,9 @@ export function App() {
               progressMap={state.progress}
               initialTier={drillTier}
               onStartLesson={() => startLessonSession()}
+              onCompleteDrill={handleCompleteDrill}
+              totalStars={totalGoldStars}
+              onOpenStars={() => navigate('stars')}
             />
           )}
 
@@ -603,15 +799,23 @@ export function App() {
 
           {route === 'karnak' && (
             <KarnakRoomsGame
+              key={karnakKey}
               completedSentences={state.completedKarnakSentences}
+              initialSentenceId={karnakSentenceId}
               onCompleteSentence={handleCompleteKarnakSentence}
+              totalStars={totalGoldStars}
+              onOpenStars={() => navigate('stars')}
             />
           )}
 
           {route === 'westbank' && (
             <WestBankRoomsGame
+              key={westBankKey}
               completedSentences={state.completedWestBankSentences}
+              initialSentenceId={westBankSentenceId}
               onCompleteSentence={handleCompleteWestBankSentence}
+              totalStars={totalGoldStars}
+              onOpenStars={() => navigate('stars')}
             />
           )}
 
@@ -621,6 +825,8 @@ export function App() {
               completedInscriptions={state.completedInscriptions}
               initialInscriptionId={decoderInscriptionId}
               onCompleteInscription={handleCompleteInscription}
+              totalStars={totalGoldStars}
+              onOpenStars={() => navigate('stars')}
             />
           )}
 
@@ -629,6 +835,16 @@ export function App() {
               progressMap={state.progress}
               arcadeStats={state.arcade}
               onRecordResult={handleArcadeResult}
+              totalStars={totalGoldStars}
+              onOpenStars={() => navigate('stars')}
+            />
+          )}
+
+          {route === 'stars' && (
+            <GoldStarIndex
+              state={state}
+              onJump={handleJumpFromStarIndex}
+              onBack={() => navigate('home')}
             />
           )}
 

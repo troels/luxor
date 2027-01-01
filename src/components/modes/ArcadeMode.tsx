@@ -17,6 +17,8 @@ interface ArcadeModeProps {
   progressMap: Record<string, CardProgress>;
   arcadeStats: ArcadeStats;
   onRecordResult: (variant: ArcadeVariant, value: number) => void;
+  totalStars?: number;
+  onOpenStars?: () => void;
 }
 
 const BLITZ_SECONDS = 60;
@@ -26,6 +28,8 @@ export function ArcadeMode({
   progressMap,
   arcadeStats,
   onRecordResult,
+  totalStars,
+  onOpenStars,
 }: ArcadeModeProps) {
   const learnedCards = useMemo(
     () => ALL_CURRICULUM_CARDS.filter((c) => isCardPassed(progressMap[c.id])),
@@ -273,6 +277,8 @@ export function ArcadeMode({
               ? 'New Record Gold Star!'
               : 'Arcade Run Gold Star!'
           }
+          totalStars={totalStars}
+          onOpenIndex={onOpenStars}
         />
         {isNewRecord && (
           <span className="mt-3 inline-block rounded-full bg-amber-100 px-3 py-0.5 text-xs font-extrabold text-amber-900 dark:bg-amber-500/20 dark:text-amber-300">

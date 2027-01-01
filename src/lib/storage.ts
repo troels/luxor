@@ -1,6 +1,23 @@
-import type { AppSettings, CardProgress, PersistedAppState } from '../types/srs';
+import type {
+  AppSettings,
+  CardProgress,
+  EarnedGoldStar,
+  GoldStarCategory,
+  PersistedAppState,
+} from '../types/srs';
 
 export const STORAGE_KEY = 'anki-hieroglyphics:v1';
+
+const VALID_STAR_CATEGORIES = new Set<GoldStarCategory>([
+  'lesson',
+  'review',
+  'drill',
+  'karnak',
+  'westbank',
+  'decoder',
+  'unit',
+  'arcade',
+]);
 
 export function getLocalDateString(date: Date = new Date()): string {
   const year = date.getFullYear();
@@ -27,6 +44,7 @@ export function createDefaultState(overrideSettings?: Partial<AppSettings>): Per
     completedInscriptions: [],
     completedKarnakSentences: [],
     completedWestBankSentences: [],
+    earnedStars: [],
     dailyStreak: 0,
     lastStudyDate: null,
     totalReviews: 0,
@@ -105,6 +123,32 @@ export function loadAppState(): PersistedAppState {
         ? parsed.completedWestBankSentences.filter(
             (x): x is string => typeof x === 'string'
           )
+        : [],
+      earnedStars: Array.isArray(parsed.earnedStars)
+        ? parsed.earnedStars
+            .filter(
+              (s): s is EarnedGoldStar =>
+                Boolean(
+                  s &&
+                    typeof s === 'object' &&
+                    typeof s.id === 'string' &&
+                    typeof s.category === 'string' &&
+                    VALID_STAR_CATEGORIES.has(s.category as GoldStarCategory) &&
+                    typeof s.title === 'string' &&
+                    typeof s.earnedAt === 'number'
+                )
+            )
+            .map((s) => ({
+              id: s.id,
+              category: s.category,
+              title: s.title,
+              subtitle: typeof s.subtitle === 'string' ? s.subtitle : '',
+              earnedAt: s.earnedAt,
+              count:
+                typeof s.count === 'number' && s.count >= 1
+                  ? Math.floor(s.count)
+                  : 1,
+            }))
         : [],
       dailyStreak: typeof parsed.dailyStreak === 'number' ? parsed.dailyStreak : 0,
       lastStudyDate:

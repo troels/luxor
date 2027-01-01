@@ -33,7 +33,13 @@ import { SignInspector } from '../hieroglyphs/SignInspector';
 
 interface WestBankRoomsGameProps {
   completedSentences: string[];
-  onCompleteSentence: (sentenceId: string) => void;
+  initialSentenceId?: string;
+  onCompleteSentence: (
+    sentenceId: string,
+    meta?: { title: string; subtitle: string }
+  ) => void;
+  totalStars?: number;
+  onOpenStars?: () => void;
 }
 
 type SiteFilter =
@@ -94,12 +100,26 @@ function matchesSiteFilter(
 
 export function WestBankRoomsGame({
   completedSentences,
+  initialSentenceId,
   onCompleteSentence,
+  totalStars,
+  onOpenStars,
 }: WestBankRoomsGameProps) {
+  const initialTarget = useMemo(() => {
+    if (!initialSentenceId) return null;
+    for (const m of WEST_BANK_MONUMENTS) {
+      for (const r of m.rooms) {
+        const s = r.sentences.find((item) => item.id === initialSentenceId);
+        if (s) return { monument: m, room: r, sentence: s };
+      }
+    }
+    return null;
+  }, [initialSentenceId]);
+
   const [siteFilter, setSiteFilter] = useState<SiteFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedMonumentId, setSelectedMonumentId] = useState<string>(
-    WEST_BANK_MONUMENTS[0]!.id
+    initialTarget?.monument.id ?? WEST_BANK_MONUMENTS[0]!.id
   );
 
   const categoryCounts = useMemo(() => {
@@ -144,13 +164,13 @@ export function WestBankRoomsGame({
     WEST_BANK_MONUMENTS[0]!;
 
   const [selectedRoomId, setSelectedRoomId] = useState<string>(
-    monument.rooms[0]!.id
+    initialTarget?.room.id ?? monument.rooms[0]!.id
   );
   const room: WestBankRoom =
     monument.rooms.find((r) => r.id === selectedRoomId) ?? monument.rooms[0]!;
 
   const [selectedSentenceId, setSelectedSentenceId] = useState<string>(
-    room.sentences[0]!.id
+    initialTarget?.sentence.id ?? room.sentences[0]!.id
   );
   const sentence: KarnakSentence =
     room.sentences.find((s) => s.id === selectedSentenceId) ??
@@ -277,7 +297,10 @@ export function WestBankRoomsGame({
       setShuffleSeed((s) => s + 1);
     } else {
       setPhase('complete');
-      onCompleteSentence(sentence.id);
+      onCompleteSentence(sentence.id, {
+        title: `${monument.name} — ${room.name}`,
+        subtitle: sentence.title,
+      });
     }
   }
 
@@ -889,6 +912,8 @@ export function WestBankRoomsGame({
             <GoldStarCelebration
               compact
               label={`Room ${room.roomOrder} Gold Star!`}
+              totalStars={totalStars}
+              onOpenIndex={onOpenStars}
             />
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2">

@@ -19,6 +19,25 @@ export interface ArcadeStats {
   gamesPlayed: number;
 }
 
+export type GoldStarCategory =
+  | 'lesson'
+  | 'review'
+  | 'drill'
+  | 'karnak'
+  | 'westbank'
+  | 'decoder'
+  | 'unit'
+  | 'arcade';
+
+export interface EarnedGoldStar {
+  id: string;
+  category: GoldStarCategory;
+  title: string;
+  subtitle: string;
+  earnedAt: number;
+  count: number;
+}
+
 export interface AppSettings {
   theme: 'light' | 'dark';
   unlockAllTiers: boolean;
@@ -31,6 +50,7 @@ export interface PersistedAppState {
   completedInscriptions: string[];
   completedKarnakSentences: string[];
   completedWestBankSentences: string[];
+  earnedStars: EarnedGoldStar[];
   dailyStreak: number;
   lastStudyDate: string | null; // YYYY-MM-DD in local timezone
   totalReviews: number;

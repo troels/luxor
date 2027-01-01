@@ -11,6 +11,7 @@ import {
   Lock,
   Mountain,
   Sparkles,
+  Star,
   Swords,
   Unlock,
 } from 'lucide-react';
@@ -21,6 +22,10 @@ import {
   TIER_METADATA,
   WEST_BANK_SENTENCE_COUNT,
 } from '../data/curriculum';
+import {
+  countEarnedGoldStars,
+  TOTAL_COLLECTIBLE_STARS,
+} from '../lib/goldStars';
 import {
   getDueCards,
   getNextNewCards,
@@ -47,7 +52,8 @@ export type AppRoute =
   | 'decoder'
   | 'arcade'
   | 'guide'
-  | 'unit';
+  | 'unit'
+  | 'stars';
 
 interface DashboardProps {
   state: PersistedAppState;
@@ -89,6 +95,7 @@ export function Dashboard({
     isCardMastered(state.progress[c.id])
   ).length;
   const readinessPct = Math.round((introducedCount / totalCards) * 100);
+  const totalGoldStars = countEarnedGoldStars(state);
 
   return (
     <div className="space-y-6">
@@ -119,7 +126,7 @@ export function Dashboard({
         </div>
 
         {/* Stats Strip */}
-        <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+        <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-5">
           <div className="rounded-xl border border-amber-900/10 bg-white/75 p-3 dark:border-stone-800 dark:bg-stone-950/60">
             <div className="flex items-center gap-1.5 text-xs font-medium text-stone-600 dark:text-stone-400">
               <Flame className="h-4 w-4 text-orange-500" />
@@ -129,6 +136,25 @@ export function Dashboard({
               {state.dailyStreak} {state.dailyStreak === 1 ? 'day' : 'days'}
             </div>
           </div>
+
+          <button
+            type="button"
+            onClick={() => onNavigate('stars')}
+            className="rounded-xl border border-amber-500/45 bg-gradient-to-br from-amber-50 via-yellow-50/90 to-amber-100/80 p-3 text-left transition hover:border-amber-600 active:scale-[0.99] dark:border-amber-400/35 dark:from-amber-950/65 dark:via-stone-950/80 dark:to-amber-900/35"
+          >
+            <div className="flex items-center gap-1.5 text-xs font-bold text-amber-900 dark:text-amber-300">
+              <Star className="h-4 w-4 fill-amber-400 text-amber-600 dark:text-amber-300" />
+              Gold Stars Index
+            </div>
+            <div className="mt-1 flex items-baseline justify-between gap-1">
+              <span className="text-xl font-extrabold text-amber-900 dark:text-amber-200">
+                ★ {totalGoldStars}
+              </span>
+              <span className="text-[11px] font-bold text-amber-800 underline dark:text-amber-300">
+                View All →
+              </span>
+            </div>
+          </button>
 
           <div className="rounded-xl border border-amber-900/10 bg-white/75 p-3 dark:border-stone-800 dark:bg-stone-950/60">
             <div className="text-xs font-medium text-stone-600 dark:text-stone-400">
@@ -251,7 +277,23 @@ export function Dashboard({
       </section>
 
       {/* Game & Reference Modes Quick Grid */}
-      <section className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-7">
+      <section className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-8">
+        <button
+          type="button"
+          onClick={() => onNavigate('stars')}
+          className="flex min-h-24 flex-col justify-between rounded-xl border border-amber-500/50 bg-gradient-to-br from-amber-50 via-yellow-50/80 to-amber-100/70 p-3.5 text-left transition hover:border-amber-600 active:bg-amber-100 dark:border-amber-400/35 dark:from-amber-950/55 dark:to-stone-900/90 dark:hover:border-amber-300"
+        >
+          <Star className="h-5 w-5 fill-amber-400 text-amber-600 dark:text-amber-300" />
+          <div>
+            <div className="text-sm font-bold text-stone-900 dark:text-stone-100">
+              Gold Stars
+            </div>
+            <div className="text-xs text-amber-900/80 dark:text-amber-300/90">
+              {totalGoldStars} earned · {TOTAL_COLLECTIBLE_STARS} rooms
+            </div>
+          </div>
+        </button>
+
         <button
           type="button"
           onClick={() => onStartDrill()}

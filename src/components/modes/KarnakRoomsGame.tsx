@@ -26,7 +26,13 @@ import { SignInspector } from '../hieroglyphs/SignInspector';
 
 interface KarnakRoomsGameProps {
   completedSentences: string[];
-  onCompleteSentence: (sentenceId: string) => void;
+  initialSentenceId?: string;
+  onCompleteSentence: (
+    sentenceId: string,
+    meta?: { title: string; subtitle: string }
+  ) => void;
+  totalStars?: number;
+  onOpenStars?: () => void;
 }
 
 const AXIS_GROUPS: { id: KarnakAxisZone; label: string; subtitle: string }[] = [
@@ -49,16 +55,28 @@ const AXIS_GROUPS: { id: KarnakAxisZone; label: string; subtitle: string }[] = [
 
 export function KarnakRoomsGame({
   completedSentences,
+  initialSentenceId,
   onCompleteSentence,
+  totalStars,
+  onOpenStars,
 }: KarnakRoomsGameProps) {
+  const initialTarget = useMemo(() => {
+    if (!initialSentenceId) return null;
+    for (const r of KARNAK_ROOMS) {
+      const s = r.sentences.find((item) => item.id === initialSentenceId);
+      if (s) return { room: r, sentence: s };
+    }
+    return null;
+  }, [initialSentenceId]);
+
   const [selectedRoomId, setSelectedRoomId] = useState<string>(
-    KARNAK_ROOMS[0]!.id
+    initialTarget?.room.id ?? KARNAK_ROOMS[0]!.id
   );
   const room: KarnakRoom =
     KARNAK_ROOMS.find((r) => r.id === selectedRoomId) ?? KARNAK_ROOMS[0]!;
 
   const [selectedSentenceId, setSelectedSentenceId] = useState<string>(
-    room.sentences[0]!.id
+    initialTarget?.sentence.id ?? room.sentences[0]!.id
   );
   const sentence: KarnakSentence =
     room.sentences.find((s) => s.id === selectedSentenceId) ??
@@ -162,7 +180,10 @@ export function KarnakRoomsGame({
       setShuffleSeed((s) => s + 1);
     } else {
       setPhase('complete');
-      onCompleteSentence(sentence.id);
+      onCompleteSentence(sentence.id, {
+        title: sentence.title,
+        subtitle: `${room.name} (${room.egyptianName})`,
+      });
     }
   }
 
@@ -663,6 +684,8 @@ export function KarnakRoomsGame({
             <GoldStarCelebration
               compact
               label="Karnak Room Gold Star!"
+              totalStars={totalStars}
+              onOpenIndex={onOpenStars}
             />
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2">

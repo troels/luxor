@@ -9,7 +9,11 @@ import {
 import { ALL_CURRICULUM_CARDS } from '../../data/curriculum';
 import { generateMultipleChoiceQuestion } from '../../lib/quizEngine';
 import { formatIntervalPreview, isCardPassed } from '../../lib/srs';
-import type { CurriculumCard, ReadingDirection } from '../../types/hieroglyph';
+import type {
+  CurriculumCard,
+  ReadingDirection,
+  TierNumber,
+} from '../../types/hieroglyph';
 import type { CardProgress, ReviewRating } from '../../types/srs';
 import { GoldStarCelebration } from '../GoldStarCelebration';
 import { QuadratRenderer } from '../hieroglyphs/QuadratRenderer';
@@ -22,6 +26,13 @@ interface SrsSessionProps {
   initialCards: CurriculumCard[];
   progressMap: Record<string, CardProgress>;
   onRateCard: (cardId: string, rating: ReviewRating) => void;
+  onCompleteSession?: (info: {
+    mode: SrsSessionMode;
+    cardsCount: number;
+    tier?: TierNumber;
+  }) => void;
+  totalStars?: number;
+  onOpenStars?: () => void;
   onExit: () => void;
 }
 
@@ -74,6 +85,9 @@ export function SrsSession({
   initialCards,
   progressMap,
   onRateCard,
+  onCompleteSession,
+  totalStars,
+  onOpenStars,
   onExit,
 }: SrsSessionProps) {
   // Queue of cards for the session
@@ -149,7 +163,11 @@ export function SrsSession({
       // Re-append card at the end of the active session queue just like Anki
       setQueue((prev) => [...prev, currentCard]);
     } else {
-      setCompletedCount((c) => c + 1);
+      const nextDone = completedCount + 1;
+      setCompletedCount(nextDone);
+      if (index + 1 >= queue.length) {
+        onCompleteSession?.({ mode: 'review', cardsCount: nextDone });
+      }
     }
 
     setRevealed(false);
@@ -182,7 +200,15 @@ export function SrsSession({
 
     if (isCorrect) {
       onRateCard(currentCard.id, 'good');
-      setCompletedCount((c) => c + 1);
+      const nextDone = completedCount + 1;
+      setCompletedCount(nextDone);
+      if (index + 1 >= queue.length) {
+        onCompleteSession?.({
+          mode: 'lesson',
+          cardsCount: nextDone,
+          tier: currentCard.tier,
+        });
+      }
     } else {
       onRateCard(currentCard.id, 'again');
       // Re-queue at end of quiz batch so user gets another try before finishing lesson!
@@ -224,6 +250,8 @@ export function SrsSession({
               ? 'Lesson Gold Star Earned!'
               : 'Review Gold Star Earned!'
           }
+          totalStars={totalStars}
+          onOpenIndex={onOpenStars}
         />
         <h2 className="mt-3 text-2xl font-bold text-stone-900 dark:text-white">
           {mode === 'lesson' ? 'Lesson Graduated to SRS!' : 'Review Session Complete!'}

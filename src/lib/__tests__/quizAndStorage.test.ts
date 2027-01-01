@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ALL_CURRICULUM_CARDS, CARD_BY_ID } from '../../data/curriculum';
 import {
+  appendSessionStar,
+  countEarnedGoldStars,
+  upsertCollectibleStar,
+} from '../goldStars';
+import {
   generateMixedDrillBatch,
   generateMultipleChoiceQuestion,
   generateSignBuilderQuestion,
@@ -58,6 +63,52 @@ describe('Quiz Engine & LocalStorage Persistence', () => {
     const recovered = loadAppState();
     expect(recovered.version).toBe(1);
     expect(recovered.progress).toEqual({});
+    expect(recovered.earnedStars).toEqual([]);
+  });
+
+  it('persists earned Gold Stars, increments replay counts, and counts retroactive completions', () => {
+    const state = createDefaultState();
+    expect(countEarnedGoldStars(state)).toBe(0);
+
+    state.earnedStars = upsertCollectibleStar(
+      state.earnedStars,
+      {
+        id: 'westbank:wb-kv62-mouth-1',
+        category: 'westbank',
+        title: 'Tomb KV62 — King Tutankhamun',
+        subtitle: 'Opening of the Mouth',
+      },
+      1000
+    );
+    state.earnedStars = upsertCollectibleStar(
+      state.earnedStars,
+      {
+        id: 'westbank:wb-kv62-mouth-1',
+        category: 'westbank',
+        title: 'Tomb KV62 — King Tutankhamun',
+        subtitle: 'Opening of the Mouth',
+      },
+      2000
+    );
+    expect(state.earnedStars).toHaveLength(1);
+    expect(state.earnedStars[0]?.count).toBe(2);
+
+    state.earnedStars = appendSessionStar(
+      state.earnedStars,
+      {
+        category: 'lesson',
+        title: 'Guided Lesson Graduated (Unit 1)',
+        subtitle: 'Unlocked 5 new Luxor hieroglyph cards',
+      },
+      3000
+    );
+    // Also simulate a previously completed Karnak sentence before earnedStars existed
+    state.completedKarnakSentences = ['k1-seti2-1'];
+
+    saveAppState(state);
+    const reloaded = loadAppState();
+    expect(reloaded.earnedStars).toHaveLength(2);
+    expect(countEarnedGoldStars(reloaded)).toBe(3);
   });
 
   it('increments daily streak across consecutive calendar days and resets after gaps', () => {

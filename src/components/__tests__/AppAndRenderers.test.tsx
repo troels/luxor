@@ -327,5 +327,30 @@ describe('QuadratRenderer, Cartouche Epigraphy & Mobile App Shell', () => {
       screen.getByText(/First-Try Accuracy: 5\/5 Words/i)
     ).toBeInTheDocument();
     expect(screen.getByText(/1\/105 Rooms/i)).toBeInTheDocument();
+
+    // Open the Gold Star Index directly from the completion celebration and verify the earned KV62 Gold Star appears!
+    fireEvent.click(
+      screen.getByRole('button', { name: /View Gold Star Index \(★ 1\)/i })
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: /1 Gold Star Earned/i })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', {
+        name: /Tomb KV62 — King Tutankhamun.*Opening of the Mouth/i,
+      })
+    ).toBeInTheDocument();
+
+    // Switch to All Earnable catalog view to inspect all 144 collectible monument, room & unit stars
+    fireEvent.click(
+      screen.getByRole('button', { name: /All Earnable \(1\/144\)/i })
+    );
+    expect(
+      screen.getByRole('button', { name: /Kings Valley \(1\/54\)/i })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /Queens Valley \(0\/24\)/i })
+    ).toBeInTheDocument();
   });
 });

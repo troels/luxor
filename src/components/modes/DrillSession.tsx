@@ -29,12 +29,22 @@ interface DrillSessionProps {
   progressMap: Record<string, CardProgress>;
   initialTier?: TierNumber;
   onStartLesson: () => void;
+  onCompleteDrill?: (info: {
+    score: number;
+    total: number;
+    tier?: TierNumber;
+  }) => void;
+  totalStars?: number;
+  onOpenStars?: () => void;
 }
 
 export function DrillSession({
   progressMap,
   initialTier,
   onStartLesson,
+  onCompleteDrill,
+  totalStars,
+  onOpenStars,
 }: DrillSessionProps) {
   // Snapshot passed lesson cards at the start/restart of each drill round
   const allPassedCards = useMemo(
@@ -170,6 +180,13 @@ export function DrillSession({
 
   function handleNextQuestion() {
     resetQuestionInteractiveState();
+    if (qIndex + 1 >= questions.length && questions.length > 0) {
+      onCompleteDrill?.({
+        score,
+        total: questions.length,
+        tier: filter === 'all-passed' ? undefined : filter,
+      });
+    }
     setQIndex((i) => i + 1);
   }
 
@@ -270,6 +287,8 @@ export function DrillSession({
                 ? 'Flawless Drill Gold Star!'
                 : 'Drill Gold Star Earned!'
             }
+            totalStars={totalStars}
+            onOpenIndex={onOpenStars}
           />
           <h2 className="mt-3 text-2xl font-extrabold">
             Drill Complete: {score} / {questions.length}

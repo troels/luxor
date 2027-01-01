@@ -18,7 +18,12 @@ import { SignInspector } from '../hieroglyphs/SignInspector';
 interface StatueDecoderProps {
   completedInscriptions: string[];
   initialInscriptionId?: string;
-  onCompleteInscription: (inscriptionId: string) => void;
+  onCompleteInscription: (
+    inscriptionId: string,
+    meta?: { title: string; subtitle: string }
+  ) => void;
+  totalStars?: number;
+  onOpenStars?: () => void;
 }
 
 const DIRECTION_OPTIONS: { value: ReadingDirection; label: string }[] = [
@@ -32,6 +37,8 @@ export function StatueDecoder({
   completedInscriptions,
   initialInscriptionId,
   onCompleteInscription,
+  totalStars,
+  onOpenStars,
 }: StatueDecoderProps) {
   const [selectedId, setSelectedId] = useState<string>(
     initialInscriptionId &&
@@ -112,7 +119,10 @@ export function StatueDecoder({
       setClauseIdx((i) => i + 1);
     } else {
       setPhase('complete');
-      onCompleteInscription(inscription.id);
+      onCompleteInscription(inscription.id, {
+        title: `${inscription.title} — ${inscription.monument}`,
+        subtitle: inscription.site,
+      });
     }
   }
 
@@ -433,6 +443,8 @@ export function StatueDecoder({
                 <GoldStarCelebration
                   compact
                   label="Monument Gold Star Earned!"
+                  totalStars={totalStars}
+                  onOpenIndex={onOpenStars}
                 />
                 <div className="flex items-center justify-center gap-2 text-emerald-800 dark:text-emerald-300">
                   <CheckCircle2 className="h-5 w-5 shrink-0" />
