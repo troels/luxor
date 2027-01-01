@@ -132,7 +132,7 @@ describe('QuadratRenderer, Cartouche Epigraphy & Mobile App Shell', () => {
     );
 
     expect(
-      await screen.findByText(/Unit 6 of 7 · 64 Items/i)
+      await screen.findByText(/Unit 6 of 7 · 92 Items/i)
     ).toBeInTheDocument();
     expect(
       screen.getByRole('heading', { name: /Ramesses II \(Throne Name\)/i })
@@ -161,8 +161,10 @@ describe('QuadratRenderer, Cartouche Epigraphy & Mobile App Shell', () => {
         name: /Pharaohs, Gods & Phrases — Find by Signs/i,
       })
     ).toBeInTheDocument();
-    expect(screen.getByText(/All \(119\)/i)).toBeInTheDocument();
-    expect(screen.getByText(/Phrases \(44\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/All \(166\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Kings \(50\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Gods \(58\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Phrases \(58\)/i)).toBeInTheDocument();
 
     // Tap Crescent Moon (N11) + Three Fox Skins (F31) -> narrows to Ahmose I & Queen Ahmose-Nefertari
     fireEvent.click(
@@ -182,7 +184,7 @@ describe('QuadratRenderer, Cartouche Epigraphy & Mobile App Shell', () => {
 
     // Clear and filter Phrases by Ankh (S34) + Prosperity fire-drill (U28) -> "Life, Prosperity, Health!"
     fireEvent.click(screen.getByRole('button', { name: /Clear All/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Phrases \(44\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Phrases \(58\)/i }));
     fireEvent.click(
       screen.getByRole('button', { name: /Filter by sign S34/i })
     );
@@ -196,7 +198,7 @@ describe('QuadratRenderer, Cartouche Epigraphy & Mobile App Shell', () => {
 
     // Filter All by Sun (N5) + Scarab (L1) + Wedjat Eye (D10) -> Seven Sacred Symbols Talisman Cartouche
     fireEvent.click(screen.getByRole('button', { name: /Clear All/i }));
-    fireEvent.click(screen.getByRole('button', { name: /All \(119\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /All \(166\)/i }));
     fireEvent.click(
       screen.getByRole('button', { name: /Filter by sign N5/i })
     );

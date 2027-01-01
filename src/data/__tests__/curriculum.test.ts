@@ -65,8 +65,8 @@ describe('Egyptological Curriculum & Unicode Integrity', () => {
     }
   });
 
-  it('links all 35 Luxor Pharaohs & Royal Cartouche Variants to valid cartouche cards', () => {
-    expect(LUXOR_PHARAOH_PAIRS).toHaveLength(35);
+  it('links all 50 Luxor Pharaohs, Consorts & Priest-Kings to valid cartouche cards', () => {
+    expect(LUXOR_PHARAOH_PAIRS).toHaveLength(50);
     for (const pair of LUXOR_PHARAOH_PAIRS) {
       if (pair.prenomenCardId) {
         const prenomen = CARD_BY_ID[pair.prenomenCardId];

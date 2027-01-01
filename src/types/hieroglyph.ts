@@ -64,7 +64,10 @@ export interface PharaohPair {
     | 'Pharaoh'
     | 'Female Pharaoh'
     | 'Great Royal Wife'
-    | 'Extended Throne Cartouche';
+    | 'Extended Throne Cartouche'
+    | 'High Priest-King'
+    | "God's Wife of Amun"
+    | 'Roman Emperor';
   dynasty: string;
   reign: string;
   prenomenCardId?: string;    // Throne Name (nsw-bjtj); omitted for consorts with a single cartouche

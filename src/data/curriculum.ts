@@ -38,24 +38,24 @@ export const TIER_METADATA: TierMetadata[] = [
   },
   {
     tier: 4,
-    title: 'Royal Titles, Phrases & Sayings',
+    title: 'Royal Titles, Phrases & Tomb Names',
     shortTitle: 'Phrases & Sayings',
-    description: '42 recurring temple & tomb sayings ("Life, Prosperity, Health!", "Words spoken by...", "May his name endure forever!", "Coming Forth by Day").',
-    luxorPayoff: 'Decode blessings, greetings, offering menus, and divine speeches all around the royal cartouches.',
+    description: '58 temple sayings, West Bank tomb names & combined rituals ("Presenting Maat", "Opening of the Mouth", Sennedjem, Mayor Sennefer, Vizier Ramose...).',
+    luxorPayoff: 'Decode blessings, ceremonies, sacred place names, and tomb owners across Karnak and the West Bank.',
   },
   {
     tier: 5,
-    title: 'Gods of Luxor & the Underworld',
+    title: 'Gods & Combined Deities of Luxor',
     shortTitle: 'Gods',
-    description: '40 deities from Karnak\'s Theban Triad to Valley of the Kings guardians (Amun-Ra, Osiris, Nut, Sekhmet, Min, Khnum, Meretseger...).',
-    luxorPayoff: 'Identify every deity on temple walls, tomb corridors, sarcophagi, and starry ceilings.',
+    description: '58 deities & syncretic combinations (Amun-Ra-Kamutef, Ptah-Sokar-Osiris, Ra-Osiris, Four Sons of Horus, Bennu, Wepwawet, Imhotep...).',
+    luxorPayoff: 'Identify every god and composite underworld deity on temple columns, tomb corridors, and ceilings.',
   },
   {
     tier: 6,
     title: 'Luxor & Valley of the Kings Cartouches',
     shortTitle: 'Pharaohs',
-    description: '63 Royal Cartouches for 34 Pharaohs & Great Royal Wives from Mentuhotep II & Hatshepsut to Ramesses II, Nefertari, Taharqa & Cleopatra.',
-    luxorPayoff: 'Walk into any temple or royal tomb in Luxor and read the exact ruler\'s name on the wall.',
+    description: '92 Royal Cartouches for 50 Pharaohs, Queens, Priest-Kings & Emperors from Kamose, Hatshepsut & Nefertiti to Nectanebo I, Cleopatra & Augustus.',
+    luxorPayoff: 'Walk down the Sphinx Avenue or into any temple or royal tomb and read the exact ruler\'s cartouche.',
   },
 ];
 
