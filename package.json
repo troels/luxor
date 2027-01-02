@@ -9,6 +9,7 @@
     "dev": "vite",
     "prebuild": "node scripts/subset-font.mjs",
     "build": "tsc -b && vite build",
+    "serve": "node scripts/serve-local.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest"
